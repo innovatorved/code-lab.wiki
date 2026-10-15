@@ -13,16 +13,16 @@ npm install @innovatorved/code-lab
 bun add @innovatorved/code-lab
 ```
 
-### Via CDN — jsDelivr (`v1.3.2`, Zero Build Tools)
+### Via CDN — jsDelivr (`v1.4.0`, Zero Build Tools)
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.2/dist/code-lab.css">
-<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.2/dist/code-lab.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.4.0/dist/code-lab.css">
+<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.4.0/dist/code-lab.js"></script>
 ```
 
-### Via CDN — unpkg (`v1.3.2`, Zero Build Tools)
+### Via CDN — unpkg (`v1.4.0`, Zero Build Tools)
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@innovatorved/code-lab@1.3.2/dist/code-lab.css">
-<script src="https://unpkg.com/@innovatorved/code-lab@1.3.2/dist/code-lab.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@innovatorved/code-lab@1.4.0/dist/code-lab.css">
+<script src="https://unpkg.com/@innovatorved/code-lab@1.4.0/dist/code-lab.js"></script>
 ```
 
 ---
@@ -35,7 +35,7 @@ bun add @innovatorved/code-lab
 <head>
   <meta charset="UTF-8">
   <title>CodeLab Demo</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.2/dist/code-lab.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.4.0/dist/code-lab.css">
   <style>
     body { margin: 0; background: #0a0a0a; }
     #editor { width: 100vw; height: 100vh; }
@@ -44,7 +44,7 @@ bun add @innovatorved/code-lab
 <body>
   <div id="editor"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.2/dist/code-lab.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.4.0/dist/code-lab.js"></script>
   <script>
     const workbench = CodeLab.mount('#editor', {
       id: 'my-first-lab',
@@ -81,8 +81,8 @@ console.log(\`Server listening on http://localhost:\${server.port}\`);
 CodeLab registers a custom element `<code-lab>` automatically:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.2/dist/code-lab.css">
-<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.2/dist/code-lab.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.4.0/dist/code-lab.css">
+<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.4.0/dist/code-lab.js"></script>
 
 <code-lab mode="sandbox" language="ts" style="height: 650px;">
   <script type="application/json">
