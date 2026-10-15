@@ -46,15 +46,15 @@ bun add @innovatorved/code-lab
 
 ## Documentation Index
 
-1. **[[Quick-Start|Quick Start]]** — Get running in 60 seconds via CDN (`jsDelivr` / `unpkg`) or NPM.
-2. **[[Integration-Guide|Integration Guide]]** — Embed CodeLab in React, Next.js, Vite, or static HTML.
-3. **[[Workbench-Configuration|Workbench Configuration & Options]]** — Complete options, instance methods, and events reference.
-4. **[[POSIX-Shell-and-Coreutils|POSIX Shell & Coreutils]]** — Syntax, pipelines, redirects, and 40+ UNIX command reference.
-5. **[[Runtime-APIs|Runtime APIs (Node & Bun)]]** — Node built-ins, Bun APIs, TypeScript support, and package installation.
-6. **[[HTTP-Servers-and-Networking|HTTP Servers & Networking]]** — Port table, background servers, `curl`, and port preview.
-7. **[[Headless-Runtime|Headless Runtime]]** — Run code programmatically without mounting an editor.
-8. **[[Authoring-Guided-Labs|Authoring Guided Labs]]** — Schema and instructions for creating step-by-step coding challenges.
-9. **[[Plugin-System|Plugin System & Custom Extensions]]** — Extend CodeLab with `.use(plugin)` and `.on()` event hooks.
+1. **[Quick Start](https://github.com/innovatorved/code-lab/wiki/Quick-Start)** — Get running in 60 seconds via CDN (`jsDelivr` / `unpkg`) or NPM.
+2. **[Integration Guide](https://github.com/innovatorved/code-lab/wiki/Integration-Guide)** — Embed CodeLab in React, Next.js, Vite, or static HTML.
+3. **[Workbench Configuration & Options](https://github.com/innovatorved/code-lab/wiki/Workbench-Configuration)** — Complete options, instance methods, and events reference.
+4. **[POSIX Shell & Coreutils](https://github.com/innovatorved/code-lab/wiki/POSIX-Shell-and-Coreutils)** — Syntax, pipelines, redirects, and 60+ UNIX command reference.
+5. **[Runtime APIs (Node & Bun)](https://github.com/innovatorved/code-lab/wiki/Runtime-APIs)** — Node built-ins, Bun APIs, TypeScript support, and package installation.
+6. **[HTTP Servers & Networking](https://github.com/innovatorved/code-lab/wiki/HTTP-Servers-and-Networking)** — Port table, background servers, `curl`, and port preview.
+7. **[Headless Runtime](https://github.com/innovatorved/code-lab/wiki/Headless-Runtime)** — Run code programmatically without mounting an editor.
+8. **[Authoring Guided Labs](https://github.com/innovatorved/code-lab/wiki/Authoring-Guided-Labs)** — Schema and instructions for creating step-by-step coding challenges.
+9. **[Plugin System & Custom Extensions](https://github.com/innovatorved/code-lab/wiki/Plugin-System)** — Extend CodeLab with `.use(plugin)` and `.on()` event hooks.
 
 ---
 
