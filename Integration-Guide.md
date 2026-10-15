@@ -1,10 +1,10 @@
 # Integration Guide
 
-How to integrate `@innovatorved/code-lab` (`v1.3.1`) into React, Next.js, Vite, and static HTML / CDN environments.
+How to integrate `@innovatorved/code-lab` (`v1.3.2`) into React, Next.js, Vite, and static HTML / CDN environments.
 
 ---
 
-## Package & CDN Installation (`v1.3.1`)
+## Package & CDN Installation (`v1.3.2`)
 
 ### NPM / Bun
 ```bash
@@ -13,16 +13,16 @@ npm install @innovatorved/code-lab
 bun add @innovatorved/code-lab
 ```
 
-### Static HTML / CDN — jsDelivr (`v1.3.1`)
+### Static HTML / CDN — jsDelivr (`v1.3.2`)
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.1/dist/code-lab.css">
-<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.1/dist/code-lab.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.2/dist/code-lab.css">
+<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.2/dist/code-lab.js"></script>
 ```
 
-### Static HTML / CDN — unpkg (`v1.3.1`)
+### Static HTML / CDN — unpkg (`v1.3.2`)
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@innovatorved/code-lab@1.3.1/dist/code-lab.css">
-<script src="https://unpkg.com/@innovatorved/code-lab@1.3.1/dist/code-lab.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@innovatorved/code-lab@1.3.2/dist/code-lab.css">
+<script src="https://unpkg.com/@innovatorved/code-lab@1.3.2/dist/code-lab.js"></script>
 ```
 
 ---

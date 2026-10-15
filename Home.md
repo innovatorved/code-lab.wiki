@@ -21,7 +21,7 @@ It runs entirely inside the client browser with zero backend server dependencies
 
 ---
 
-## Installation (NPM & CDN — `v1.3.1`)
+## Installation (NPM & CDN — `v1.3.2`)
 
 ### NPM / Bun
 ```bash
@@ -30,16 +30,16 @@ npm install @innovatorved/code-lab
 bun add @innovatorved/code-lab
 ```
 
-### CDN — jsDelivr (`v1.3.1`)
+### CDN — jsDelivr (`v1.3.2`)
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.1/dist/code-lab.css">
-<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.1/dist/code-lab.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.2/dist/code-lab.css">
+<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.2/dist/code-lab.js"></script>
 ```
 
-### CDN — unpkg (`v1.3.1`)
+### CDN — unpkg (`v1.3.2`)
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@innovatorved/code-lab@1.3.1/dist/code-lab.css">
-<script src="https://unpkg.com/@innovatorved/code-lab@1.3.1/dist/code-lab.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@innovatorved/code-lab@1.3.2/dist/code-lab.css">
+<script src="https://unpkg.com/@innovatorved/code-lab@1.3.2/dist/code-lab.js"></script>
 ```
 
 ---
