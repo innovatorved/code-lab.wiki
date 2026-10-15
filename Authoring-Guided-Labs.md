@@ -158,3 +158,30 @@ When the user clicks **Verify Step** (`Cmd / Ctrl + Enter`):
    - The step progress badge turns green.
    - `onStepComplete(step, index)` fires.
    - If it's the final step, `onLabComplete(labId)` fires and celebrates completion.
+
+---
+
+## 4. Modular Extension Architecture (v2.0.0)
+
+In CodeLab v2.0, the guided stepper, hint panel, and language switcher are packaged as an opt-in modular extension (`@innovatorved/code-lab/extensions/guided-lab`). When omitted, CodeLab boots as a lean, standard Cloud IDE.
+
+```ts
+import { CodeLab } from '@innovatorved/code-lab';
+import { guidedLabExtension } from '@innovatorved/code-lab/extensions/guided-lab';
+
+// Initialize clean IDE
+const ide = CodeLab.mount('#container', {
+  brandTitle: 'code-lab',
+  files: {
+    'src/index.ts': 'console.log("Ready!");'
+  }
+});
+
+// Attach Guided Lab extension dynamically
+ide.use(guidedLabExtension, {
+  steps: slidingWindowLab.steps,
+  starterFiles: slidingWindowLab.starterFiles,
+  solutionFiles: slidingWindowLab.solutionFiles
+});
+```
+
