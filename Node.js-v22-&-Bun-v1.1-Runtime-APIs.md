@@ -107,7 +107,7 @@ CodeLab resolves external bare specifiers (`import lodash from 'lodash'` or `req
 
 1. **Terminal Command**: Run `npm install <pkg>` or `bun add <pkg>` in the integrated terminal:
    ```bash
-   npm install zod
+   bun add zod
    bun add nanoid
    ```
 2. **Auto-Fetch**: CodeLab fetches pre-bundled ESM/CJS builds from `esm.sh` or `cdn.jsdelivr.net` and writes them into `/workspace/node_modules/<pkg>`.

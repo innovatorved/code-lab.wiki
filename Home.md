@@ -25,7 +25,7 @@ It runs entirely inside the client browser with zero backend server dependencies
 
 ### NPM / Bun
 ```bash
-npm install @innovatorved/code-lab
+bun add @innovatorved/code-lab
 # or
 bun add @innovatorved/code-lab
 ```

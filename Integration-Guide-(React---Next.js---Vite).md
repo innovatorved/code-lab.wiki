@@ -8,7 +8,7 @@ How to integrate `@innovatorved/code-lab` (`v2.0.0`) into React, Next.js, Vite, 
 
 ### NPM / Bun
 ```bash
-npm install @innovatorved/code-lab
+bun add @innovatorved/code-lab
 # or
 bun add @innovatorved/code-lab
 ```

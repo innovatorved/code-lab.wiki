@@ -8,7 +8,7 @@ Get `@innovatorved/code-lab` up and running in your project.
 
 ### Via NPM / Bun
 ```bash
-npm install @innovatorved/code-lab
+bun add @innovatorved/code-lab
 # or
 bun add @innovatorved/code-lab
 ```

@@ -122,7 +122,7 @@ head -n 2 test/*.js
 | `curl` | `-i`, `-v`, `-s`, `-X`, `-H`, `-d` | Transfer data from or to an HTTP server | `curl -i http://localhost:3000` |
 | `node` | `<file>`, `-e`, `-p`, `--test` | Run Node.js scripts or start interactive REPL | `node demo.js` |
 | `bun` | `run <file>`, `test`, `init`, `repl` | Run Bun scripts or test suites natively | `bun run server.ts &` |
-| `npm` | `install <pkg>`, `test`, `run <script>` | Manage packages and run scripts | `npm install zod` |
+| `npm` | `install <pkg>`, `test`, `run <script>` | Manage packages and run scripts | `bun add zod` |
 | `git` | `status`, `diff`, `log`, `branch` | In-memory Git status and history | `git status` |
 | `ps` | none | Report snapshot of current processes | `ps` |
 | `ports`| none | List active listening TCP / HTTP ports | `ports` |
