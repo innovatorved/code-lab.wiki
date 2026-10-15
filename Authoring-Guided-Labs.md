@@ -151,7 +151,7 @@ CodeLab.mount('#lab-container', slidingWindowLab);
 
 ## 3. How Verification Works
 
-When the user clicks **Verify Step** (`Cmd+Shift+Enter`):
+When the user clicks **Verify Step** (`Cmd / Ctrl + Enter`):
 1. CodeLab gathers the `testNames` declared on the active step.
 2. The Web Worker executes `test.js` filtering only those test names.
 3. If all tests pass:

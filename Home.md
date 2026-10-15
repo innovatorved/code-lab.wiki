@@ -21,17 +21,40 @@ It runs entirely inside the client browser with zero backend server dependencies
 
 ---
 
+## Installation (NPM & CDN — `v1.3.1`)
+
+### NPM / Bun
+```bash
+npm install @innovatorved/code-lab
+# or
+bun add @innovatorved/code-lab
+```
+
+### CDN — jsDelivr (`v1.3.1`)
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.1/dist/code-lab.css">
+<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@1.3.1/dist/code-lab.js"></script>
+```
+
+### CDN — unpkg (`v1.3.1`)
+```html
+<link rel="stylesheet" href="https://unpkg.com/@innovatorved/code-lab@1.3.1/dist/code-lab.css">
+<script src="https://unpkg.com/@innovatorved/code-lab@1.3.1/dist/code-lab.js"></script>
+```
+
+---
+
 ## Documentation Index
 
-1. **[Quick Start](Quick-Start)** — Get running in 60 seconds via CDN or NPM.
-2. **[Integration Guide](Integration-Guide)** — Embed CodeLab in React, Next.js, Vite, or static HTML.
-3. **[Workbench Configuration & Options](Workbench-Configuration)** — Complete options, instance methods, and events reference.
-4. **[POSIX Shell & Coreutils](POSIX-Shell-and-Coreutils)** — Syntax, pipelines, redirects, and 40+ UNIX command reference.
-5. **[Runtime APIs (Node & Bun)](Runtime-APIs)** — Node built-ins, Bun APIs, TypeScript support, and package installation.
-6. **[HTTP Servers & Networking](HTTP-Servers-and-Networking)** — Port table, background servers, `curl`, and port preview.
-7. **[Headless Runtime](Headless-Runtime)** — Run code programmatically without mounting an editor.
-8. **[Authoring Guided Labs](Authoring-Guided-Labs)** — Schema and instructions for creating step-by-step coding challenges.
-9. **[Plugin System & Custom Extensions](Plugin-System)** — Extend CodeLab with `.use(plugin)` and `.on()` event hooks.
+1. **[[Quick-Start|Quick Start]]** — Get running in 60 seconds via CDN (`jsDelivr` / `unpkg`) or NPM.
+2. **[[Integration-Guide|Integration Guide]]** — Embed CodeLab in React, Next.js, Vite, or static HTML.
+3. **[[Workbench-Configuration|Workbench Configuration & Options]]** — Complete options, instance methods, and events reference.
+4. **[[POSIX-Shell-and-Coreutils|POSIX Shell & Coreutils]]** — Syntax, pipelines, redirects, and 40+ UNIX command reference.
+5. **[[Runtime-APIs|Runtime APIs (Node & Bun)]]** — Node built-ins, Bun APIs, TypeScript support, and package installation.
+6. **[[HTTP-Servers-and-Networking|HTTP Servers & Networking]]** — Port table, background servers, `curl`, and port preview.
+7. **[[Headless-Runtime|Headless Runtime]]** — Run code programmatically without mounting an editor.
+8. **[[Authoring-Guided-Labs|Authoring Guided Labs]]** — Schema and instructions for creating step-by-step coding challenges.
+9. **[[Plugin-System|Plugin System & Custom Extensions]]** — Extend CodeLab with `.use(plugin)` and `.on()` event hooks.
 
 ---
 
