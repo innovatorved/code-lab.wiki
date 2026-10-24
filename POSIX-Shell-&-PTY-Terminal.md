@@ -1,8 +1,6 @@
-# POSIX Shell & Coreutils Reference
+# POSIX Shell & Coreutils Reference (`v0.2.0`)
 
-`@innovatorved/code-lab` includes a pure-JavaScript POSIX shell AST interpreter and 40+ UNIX coreutils running directly against the in-memory Virtual Filesystem (VFS).
-
-It requires zero `eval()`, zero `new Function()`, and is 100% Content Security Policy (CSP) compliant.
+`@innovatorved/code-lab` includes a pure-JavaScript POSIX shell AST interpreter and **67 UNIX coreutils** running directly against the in-memory Virtual Filesystem (VFS).
 
 ---
 
@@ -16,7 +14,7 @@ find . -name "*.js" | wc -l
 cat access.log | grep " 500 " | awk '{print $1}' | sort | uniq -c
 ```
 
-### Redirection (`>`, `>>`, `<`, `2>&1`, `&>`)
+### Redirection (`>`, `>>`, `<`, `<<<`, `<<EOF`, `2>&1`, `&>`)
 Redirect command output to or from virtual files:
 ```bash
 # Overwrite file
@@ -31,20 +29,27 @@ node broken.js > log.txt 2>&1
 # Redirect all streams
 cmd &> combined.log
 
-# Input redirection
+# Input redirection & here-string
 wc -l < data.json
+jq '.status' <<< '{"status":"ok"}'
 ```
 
-### Logical Chaining (`&&`, `||`, `;`)
+### Real C++20 Compilation & WASI Execution (`g++`, `clang++`, `c++`, `./a.out`)
+Compile and execute C++17 / C++20 / C++23 source files directly in the terminal:
 ```bash
-# Execute sequentially regardless of exit code
-mkdir src; touch src/index.ts; ls -la src
+# Compile C++20 source to a WebAssembly WASI binary in VFS
+g++ -std=c++20 -O2 main.cpp -o app
 
-# Execute only if preceding command succeeded (exit code 0)
-node demo.js > demo.log && cat demo.log
+# Run the compiled WASI binary with CLI arguments and stdin
+./app --threads 4 < input.txt
+```
 
-# Fallback on failure
-grep -q "TODO" solution.js || echo "All TODOs completed!"
+### Public GitHub Repository Cloning (`git clone`)
+Clone any public GitHub repository into `/workspace` with real-time progress streaming:
+```bash
+git clone https://github.com/owner/repo
+# or shorthand with branch selection
+git clone owner/repo --branch main
 ```
 
 ### Background Execution (`&`) & Process Table
@@ -59,83 +64,21 @@ bun run server.ts &
 ps
 ports
 
+# Load test the server and inject chaos rules
+hey -n 100 -c 10 http://localhost:3000/api
+chaos latency 3000 150ms
+
 # Terminate process by PID
 kill 1
 ```
 
-### Environment Variables & Command Substitution
-```bash
-# Set and export variable
-export PORT=8080
-echo "Listening on $PORT"
-
-# Default value syntax
-echo "User: ${NAME:-anonymous}"
-
-# Last exit code
-echo $?
-
-# Command substitution
-echo "Current directory contains $(ls | wc -l) files"
-```
-
-### Glob Expansion
-Wildcards match filenames directly against the virtual filesystem:
-```bash
-ls *.js
-rm -f src/**/*.bak
-head -n 2 test/*.js
-```
-
 ---
 
-## 2. Supported Coreutils Reference (40+ Commands)
+## 2. Supported Coreutils Reference (67 Commands)
 
-| Command | Supported Flags | Description | Example |
-| :--- | :--- | :--- | :--- |
-| `ls` | `-l`, `-a`, `-la`, `-1`, `-h` | List directory contents | `ls -la /workspace` |
-| `cd` | (path) | Change working directory | `cd src/` |
-| `pwd` | none | Print current working directory | `pwd` |
-| `cat` | `-n`, `-b` | Concatenate files to stdout | `cat balancer.js` |
-| `head` | `-n <num>` | Output first N lines of file/stdin | `head -n 10 demo.js` |
-| `tail` | `-n <num>` | Output last N lines of file/stdin | `tail -n 5 out.log` |
-| `grep` | `-n`, `-i`, `-r`, `-v`, `-E` | Search patterns in text or files | `grep -rin "export" .` |
-| `find` | `-name`, `-type [f/d]`, `-maxdepth` | Find files matching pattern | `find src/ -name "*.ts"` |
-| `wc` | `-l` (lines), `-w` (words), `-c` (bytes) | Print newline, word, and byte counts | `wc -l README.md` |
-| `sort` | `-r` (reverse), `-n` (numeric), `-u` (unique) | Sort lines of text files | `sort -n numbers.txt` |
-| `uniq` | `-c` (count), `-i` (case-insensitive) | Report or omit repeated lines | `sort file \| uniq -c` |
-| `sed` | `s/find/replace/g`, `d` | Stream editor for filtering and transforming text | `sed 's/foo/bar/g' in.txt` |
-| `awk` | `-F <delim>`, `'{print $N}'` | Pattern scanning and processing | `awk -F: '{print $1}' /etc/passwd` |
-| `cut` | `-d <delim>`, `-f <field>`, `-c <chars>` | Remove sections from lines | `cut -d, -f2 data.csv` |
-| `tr` | `-d`, `set1 set2` | Translate or delete characters | `echo "abc" \| tr 'a-z' 'A-Z'` |
-| `diff` | `-u` | Compare files line by line | `diff -u starter.js solution.js` |
-| `tree` | `-L <depth>`, `-a` | List contents of directories in a tree format | `tree -L 2` |
-| `cp` | `-r` (recursive), `-f` | Copy files and directories | `cp -r src/ src-backup/` |
-| `mv` | `-f` | Move or rename files | `mv demo.js demo.old.js` |
-| `rm` | `-r` (recursive), `-f` (force) | Remove files or directories | `rm -rf dist/` |
-| `mkdir` | `-p` (parents) | Make directories | `mkdir -p src/lib/` |
-| `touch` | none | Update timestamps or create empty files | `touch server.ts` |
-| `stat` | none | Display file or file system status | `stat README.md` |
-| `chmod` | none | Change file mode bits | `chmod +x script.sh` |
-| `echo` | `-n`, `-e` | Display a line of text | `echo "hello"` |
-| `printf` | format specifiers (`%s`, `%d`, etc.) | Format and print data | `printf "val=%d\n" 42` |
-| `curl` | `-i`, `-v`, `-s`, `-X`, `-H`, `-d` | Transfer data from or to an HTTP server | `curl -i http://localhost:3000` |
-| `node` | `<file>`, `-e`, `-p`, `--test` | Run Node.js scripts or start interactive REPL | `node demo.js` |
-| `bun` | `run <file>`, `test`, `init`, `repl` | Run Bun scripts or test suites natively | `bun run server.ts &` |
-| `npm` | `install <pkg>`, `test`, `run <script>` | Manage packages and run scripts | `bun add zod` |
-| `git` | `status`, `diff`, `log`, `branch` | In-memory Git status and history | `git status` |
-| `ps` | none | Report snapshot of current processes | `ps` |
-| `ports`| none | List active listening TCP / HTTP ports | `ports` |
-| `jobs` | none | List background jobs | `jobs` |
-| `kill` | `<pid>` | Terminate process by PID | `kill 1` |
-| `clear`| none | Clear the terminal screen | `clear` |
-| `history`| none | Display previously executed commands | `history` |
-| `date` | none | Display current time and date | `date` |
-| `sleep`| `<seconds>` | Delay for a specified amount of time | `sleep 2` |
-| `whoami`| none | Print current effective userid | `whoami` |
-| `uname`| `-a` | Print system information | `uname -a` |
-| `which`| `<command>` | Locate a command | `which node` |
-| `env`  | none | Print environment variables | `env` |
-| `export`| `KEY=val` | Set export attribute for shell variables | `export NODE_ENV=production` |
-| `unset`| `KEY` | Unset values and attributes of variables | `unset NODE_ENV` |
-| `help` | none | Display summary of built-in commands | `help` |
+| Category | Commands | Description |
+| :--- | :--- | :--- |
+| **File & Directory (26)** | `ls`, `cat`, `head`, `tail`, `wc`, `cp`, `mv`, `rm`, `mkdir`, `rmdir`, `touch`, `ln`, `pwd`, `cd`, `find`, `tree`, `stat`, `file`, `du`, `df`, `chmod`, `chown`, `mktemp`, `basename`, `dirname`, `realpath` | Full POSIX filesystem navigation, inspection, permissions, symlinks, and directory tree utilities. |
+| **Text & Data Processing (16)** | `grep`, `sed`, `awk`, `sort`, `uniq`, `cut`, `tr`, `tee`, `xargs`, `diff`, `jq`, `xxd`, `hexdump`, `base64`, `md5sum`, `sha256sum` | Regex search, stream editing, JSON querying (`jq`), hex dumps, and cryptographic digests. |
+| **Networking, Load Testing, Chaos & Databases (16)** | `curl`, `hey` (`ab`, `wrk`), `chaos`, `sqlite3`, `redis-cli`, `nc`, `ping`, `dig`, `nslookup`, `lsof`, `netstat`, `ss`, `ps`, `top`, `kill`, `jobs`, `fg`, `bg` | Loopback HTTP client (`curl`), HTTP load generator (`hey`/`ab`/`wrk`), fault injection (`chaos`), interactive `sqlite3` & `redis-cli`, and process/port inspection. |
+| **Developer Toolchains & Archives (9)** | `node`, `bun`, `npm`, `pnpm`, `npx`, `bunx`, `tsc`, `g++`, `clang++`, `c++`, `git`, `serve`, `tar`, `gzip`, `gunzip` | Node.js v22, Bun v1.1, TypeScript compiler (`tsc`), Clang/WASI C++20 compiler (`g++`/`clang++`/`c++`) + `./a.out` execution, Git (`init`, `status`, `add`, `commit`, `log`, `diff`, `branch`, `checkout`, `clone`), and built-in ESM dev server (`serve`). |

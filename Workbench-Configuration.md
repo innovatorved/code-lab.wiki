@@ -1,4 +1,4 @@
-# Workbench Configuration & API Reference
+# Workbench Configuration & API Reference (`v0.2.0`)
 
 Complete reference of options, methods, events, and shortcuts for `CodeLab.mount(container, options)` and `new CodeLab.Workbench(container, options)`.
 
@@ -8,22 +8,29 @@ Complete reference of options, methods, events, and shortcuts for `CodeLab.mount
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `id` | `string` | `'custom-lab'` | Unique identifier used for `localStorage` state persistence. |
+| `id` | `string` | `'custom-lab'` | Unique identifier used for `IndexedDB` / `localStorage` state persistence. |
 | `title` | `string` | `id` | Title displayed in the workbench topbar header. |
 | `summary` | `string` | `''` | Brief description displayed in the guide pane when `README.md` is absent. |
-| `mode` | `'guided' \| 'sandbox'` | `'guided'` | Initial mode. `'guided'` shows the left curriculum pane; `'sandbox'` expands the editor full-width. |
-| `language` | `'js' \| 'ts'` | `'js'` | Initial language toggle state. |
+| `mode` | `'guided' \| 'sandbox'` | `'sandbox'` | Initial mode (`'guided'` when `guidedLabExtension` or `steps` are provided). |
+| `language` | `'js' \| 'ts' \| 'cpp'` | `'js'` | Initial active language (`'ts'` requires `typescriptExtension`; `'cpp'` requires `cppExtension`). |
 | `theme` | `'dark' \| 'light' \| 'auto'` | `'auto'` | Force dark or light mode, or follow system / `data-theme`. |
-| `persistState` | `boolean` | `true` | When `false`, ignores `localStorage` and maintains files in memory only. |
-| `files` | `Record<string, string>` | `{}` | Reference solution files map (`filename` → code). |
-| `starterFiles` | `Record<string, string>` | `{}` | Initial files for Guided mode (typically containing `// TODO` stubs). |
+| `persistState` | `boolean` | `true` | When `false`, disables persistent storage and maintains files in memory only. |
+| `files` | `Record<string, string>` | `{}` | JavaScript workspace or solution files map (`filename` → code). |
+| `starterFiles` | `Record<string, string>` | `{}` | Initial JavaScript files for Guided mode (typically containing `// TODO` stubs). |
 | `solutionFiles` | `Record<string, string>` | `{}` | Explicit JavaScript solution files (used by Solution Diff viewer). |
-| `tsFiles` | `Record<string, string>` | `{}` | TypeScript solution files. |
+| `tsFiles` | `Record<string, string>` | `{}` | TypeScript workspace or solution files. |
 | `tsStarterFiles` | `Record<string, string>` | `{}` | TypeScript starter files. |
+| `tsSolutionFiles` | `Record<string, string>` | `{}` | Explicit TypeScript solution files. |
+| `cppFiles` | `Record<string, string>` | `{}` | C++20 workspace or solution files. |
+| `cppStarterFiles` | `Record<string, string>` | `{}` | C++20 starter files (e.g. `src/solution.hpp`, `src/main.cpp`, `src/test.cpp`). |
+| `cppSolutionFiles` | `Record<string, string>` | `{}` | Explicit C++20 reference solution files. |
+| `entry` | `string` | `'demo.js'` | Entrypoint file executed by the **Run** button (`demo.js`, `demo.ts`, or `main.cpp`). |
+| `testEntry` | `string` | `'test.js'` | Entrypoint file executed by **Verify Step** / **Run Tests** (`test.js`, `test.ts`, or `test.cpp`). |
+| `cppEntry` | `string` | `'main.cpp'` | Explicit C++ entrypoint override when `language === 'cpp'`. |
+| `cppTestEntry` | `string` | `'test.cpp'` | Explicit C++ test entrypoint override when `language === 'cpp'`. |
 | `steps` | `CodeLabStep[]` | `[]` | Array of step definitions for Guided challenge progression. |
 | `stepIndex` | `number` | `0` | Initial active step index (0-based). |
-| `entry` | `string` | `'demo.js'` | Entrypoint file executed by the **Run Demo** button. |
-| `testEntry` | `string` | `'test.js'` | Entrypoint file executed by the **Verify Step** / **Run Tests** button. |
+| `previewCsp` | `'balanced' \| 'strict' \| 'permissive' \| string` | `'balanced'` | Content Security Policy preset or custom directive string for Web Preview iframes and `preview-sw.js`. |
 | `backLabel` | `string` | `'← Back'` | Label for the back button. Only rendered if `onClose` is provided. |
 | `monacoUrl` | `string` | CDN | Custom base URL for Monaco Editor loader. |
 | `onClose` | `() => void` | `null` | Callback triggered when back/close button is clicked. |
@@ -37,11 +44,15 @@ Complete reference of options, methods, events, and shortcuts for `CodeLab.mount
 
 ## 2. Instance Methods (`workbench.*`)
 
-### Execution
-- `workbench.runDemo()`: Executes the demo entry file (`options.entry`).
-- `workbench.runTests(filterTestNames?)`: Executes the test runner (`options.testEntry`), optionally filtered by test name(s).
+### Execution & Language Extensions
+- `workbench.runDemo()`: Executes the demo entry file (`options.entry` or language-registered runner).
+- `workbench.runTests(filterTestNames?)`: Executes the test runner (`options.testEntry` or language-registered test runner), optionally filtered by test name(s).
 - `workbench.verifyCurrentStep()`: Executes only the tests mapped to the current guided step.
 - `workbench.stopExecution()`: Immediately terminates in-flight Web Worker execution.
+- `workbench.registerLanguageExtension(descriptor)`: Registers a modular language descriptor (`id`, `label`, `monacoLanguage`, `defaultEntry`, `defaultTestEntry`, `runDemo`, `runTests`).
+- `workbench.getRegisteredLanguages()`: Returns all currently registered language descriptors (`['js']` by default; `['js', 'ts', 'cpp']` when `typescriptExtension` and `cppExtension` are installed).
+- `workbench.setLanguage('js' | 'ts' | 'cpp')`: Switches active language and updates workspace files and Monaco syntax highlighting.
+- `workbench.cloneRepo(repoUrlOrSlug, options?)`: Clones a public GitHub repository (`owner/repo` or URL) directly into the virtual workspace.
 
 ### Virtual Filesystem & Tabs
 - `workbench.getFiles()`: Returns a snapshot of all workspace files `{ [path: string]: string }`.
@@ -58,6 +69,8 @@ Complete reference of options, methods, events, and shortcuts for `CodeLab.mount
 - `workbench.closeOtherTabs(keepPath)`: Closes all tabs except `keepPath`.
 - `workbench.closeAllTabs()`: Closes all tabs and displays the empty-state screen.
 - `workbench.getOpenTabs()`: Returns an array of currently open tab file paths.
+- `workbench.exportProjectZip()`: Exports the entire workspace as a downloadable `.zip` archive (`Uint8Array`).
+- `workbench.importProjectZip(zipBytes)`: Extracts a `.zip` archive into the workspace with zip-slip path sanitization.
 
 ### Modals & Dialogs
 - `workbench.openCommandPalette(mode?)`: Opens the Command Palette (`mode: 'commands'` or `'files'`).
@@ -70,7 +83,6 @@ Complete reference of options, methods, events, and shortcuts for `CodeLab.mount
 
 ### Configuration & Lifecycle
 - `workbench.setMode('guided' | 'sandbox')`: Switches between Guided challenge and Sandbox mode.
-- `workbench.setLanguage('js' | 'ts')`: Switches between JavaScript and TypeScript.
 - `workbench.selectStep(index, jumpToCode?)`: Jumps to a specific guided step.
 - `workbench.resetLab()`: Resets workspace files to the initial starter template.
 - `workbench.toggleFullscreen()`: Toggles full-screen IDE overlay mode.
@@ -78,43 +90,18 @@ Complete reference of options, methods, events, and shortcuts for `CodeLab.mount
 
 ---
 
-## 3. Event Subscriptions (`workbench.on`)
-
-Subscribe to events with `workbench.on(event, handler)`. Returns an unsubscribe function. Both short names (`'change'`, `'step-complete'`, `'lab-complete'`, `'run'`) and prefixed names (`'codelab:change'`, `'codelab:step-complete'`, etc.) are supported.
-
-```ts
-// Subscribe to file modifications ('change' or 'code-change')
-const unsubscribe = workbench.on('change', ({ filename, path, code, content }) => {
-  console.log(`File edited: ${filename} (${code.length} chars)`);
-});
-
-// Subscribe to step completion ('step-complete' or 'step:pass')
-workbench.on('step-complete', ({ step, stepId, stepIndex, completedSteps }) => {
-  console.log(`Completed step ${stepIndex + 1} (${stepId}): ${step.title}!`);
-});
-
-// Subscribe to lab completion ('lab-complete')
-workbench.on('lab-complete', ({ labId, completedSteps }) => {
-  console.log(`Lab completed: ${labId}`);
-});
-
-// Clean up
-unsubscribe();
-```
-
----
-
-## 4. Keyboard Shortcuts
+## 3. Keyboard Shortcuts
 
 | Shortcut | Action |
 | :--- | :--- |
 | `Cmd / Ctrl + Enter` | **Verify Step** (Guided mode) or **Run Tests** (Sandbox mode) |
-| `Cmd / Ctrl + Shift + Enter` | **Run Demo** entry file (`demo.js` / `demo.ts`) |
+| `Cmd / Ctrl + Shift + Enter` | **Run** entry file (`demo.js`, `demo.ts`, or `main.cpp`) |
 | `Cmd / Ctrl + Shift + P` or `F1` | Open **Command Palette** |
 | `Cmd / Ctrl + P` | Open **Quick Open** (file switcher) |
+| `Cmd / Ctrl + Shift + F` | Open **Workspace Search & Replace** |
 | `F2` | Rename active file in Explorer |
 | `Esc` | Close active modal dialog or exit full-screen mode |
 | `Tab` (in Terminal) | Auto-complete command or VFS path |
+| `Ctrl + R` (in Terminal) | Reverse-i-search command history |
 | `Ctrl + C` (in Terminal) | Send SIGINT / abort running command |
 | `Ctrl + L` (in Terminal) | Clear terminal screen |
-

@@ -1,66 +1,79 @@
-# Integration Guide
+# Integration Guide (`v0.2.0`)
 
-How to integrate `@innovatorved/code-lab` (`v2.0.0`) into React, Next.js, Vite, and static HTML / CDN environments.
+How to integrate `@innovatorved/code-lab` (`v0.2.0`) into React, Next.js, Vite, Astro, and static HTML / CDN environments.
 
 ---
 
-## Package & CDN Installation (`v2.0.0`)
+## Package & CDN Installation (`v0.2.0`)
 
 ### NPM / Bun
 ```bash
 bun add @innovatorved/code-lab
 # or
-bun add @innovatorved/code-lab
+npm install @innovatorved/code-lab
 ```
 
-### Static HTML / CDN — jsDelivr (`v2.0.0`)
+### Static HTML / CDN — jsDelivr (`v0.2.0`)
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@2.0.0/dist/code-lab.css">
-<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@2.0.0/dist/code-lab.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.2.0/dist/code-lab.css">
+<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.2.0/dist/code-lab.js"></script>
 ```
 
-### Static HTML / CDN — unpkg (`v2.0.0`)
+### Static HTML / CDN — unpkg (`v0.2.0`)
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@innovatorved/code-lab@2.0.0/dist/code-lab.css">
-<script src="https://unpkg.com/@innovatorved/code-lab@2.0.0/dist/code-lab.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@innovatorved/code-lab@0.2.0/dist/code-lab.css">
+<script src="https://unpkg.com/@innovatorved/code-lab@0.2.0/dist/code-lab.js"></script>
 ```
 
 ---
 
-## 1. React Integration
-
-Create a reusable `CodeLabEditor` component:
+## 1. React Integration (with TypeScript & C++20 Extensions)
 
 ```tsx
 // CodeLabEditor.tsx
 import React, { useEffect, useRef } from 'react';
 import CodeLab, { CodeLabWorkbench, CodeLabOptions } from '@innovatorved/code-lab';
-import '@innovatorved/code-lab/dist/code-lab.css';
+import { typescriptExtension } from '@innovatorved/code-lab/extensions/typescript';
+import { cppExtension } from '@innovatorved/code-lab/extensions/cpp';
+import { guidedLabExtension } from '@innovatorved/code-lab/extensions/guided-lab';
+import '@innovatorved/code-lab/code-lab.css';
 
 interface CodeLabProps extends CodeLabOptions {
+  enableTypeScript?: boolean;
+  enableCpp?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
 
-export const CodeLabEditor: React.FC<CodeLabProps> = ({ className, style, ...options }) => {
+export const CodeLabEditor: React.FC<CodeLabProps> = ({
+  enableTypeScript = true,
+  enableCpp = false,
+  className,
+  style,
+  ...options
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const workbenchRef = useRef<CodeLabWorkbench | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
 
-    // Mount workbench
-    workbenchRef.current = CodeLab.mount(containerRef.current, {
+    const wb = CodeLab.mount(containerRef.current, {
       ...options,
       persistState: options.persistState ?? true
     });
 
-    // Cleanup on unmount
+    if (enableTypeScript) wb.use(typescriptExtension);
+    if (enableCpp) wb.use((inst) => cppExtension(inst, { std: 'c++20' }));
+    if (options.steps && options.steps.length > 0) {
+      wb.use((inst) => guidedLabExtension(inst, options));
+    }
+
+    workbenchRef.current = wb;
+
     return () => {
-      if (workbenchRef.current) {
-        workbenchRef.current.destroy();
-        workbenchRef.current = null;
-      }
+      wb.destroy();
+      workbenchRef.current = null;
     };
   }, [options.id]);
 
@@ -74,35 +87,11 @@ export const CodeLabEditor: React.FC<CodeLabProps> = ({ className, style, ...opt
 };
 ```
 
-### Usage in React
-```tsx
-import { CodeLabEditor } from './CodeLabEditor';
-
-export function App() {
-  return (
-    <div style={{ height: '100vh', width: '100vw' }}>
-      <CodeLabEditor
-        id="react-demo-lab"
-        title="Distributed KV Store"
-        mode="sandbox"
-        language="ts"
-        entry="index.ts"
-        files={{
-          'index.ts': 'console.log("KV Store initialized");',
-          'store.ts': 'export class Store { private m = new Map(); }'
-        }}
-        onRun={(res) => console.log('Run finished:', res)}
-      />
-    </div>
-  );
-}
-```
-
 ---
 
 ## 2. Next.js (App Router / SSR)
 
-Because Monaco Editor and Web Workers require browser APIs (`window`, `Worker`, `Blob`), use dynamic client loading:
+Because Monaco Editor and Web Workers require browser APIs (`window`, `Worker`, `Blob`), use dynamic client loading with `ssr: false`:
 
 ```tsx
 // app/labs/[slug]/page.tsx
@@ -121,11 +110,11 @@ export default function LabPage({ params }: { params: { slug: string } }) {
       <CodeLabEditor
         id={`lab-${params.slug}`}
         title={`Lab: ${params.slug}`}
-        mode="guided"
-        language="js"
-        files={{
-          'demo.js': 'console.log("Demo running");',
-          'test.js': 'const { test } = require("node:test"); test("ok", () => {});'
+        enableTypeScript
+        enableCpp
+        language="cpp"
+        cppFiles={{
+          'main.cpp': '#include <bits/stdc++.h>\nint main() { std::cout << "Hello C++20\\n"; }\n'
         }}
       />
     </main>
@@ -138,9 +127,9 @@ export default function LabPage({ params }: { params: { slug: string } }) {
 ## 3. Vite / Vanilla ESM
 
 ```ts
-// main.ts
 import CodeLab from '@innovatorved/code-lab';
-import '@innovatorved/code-lab/dist/code-lab.css';
+import { typescriptExtension } from '@innovatorved/code-lab/extensions/typescript';
+import '@innovatorved/code-lab/code-lab.css';
 
 const container = document.getElementById('app')!;
 
@@ -150,42 +139,7 @@ const lab = CodeLab.mount(container, {
   mode: 'sandbox',
   language: 'ts',
   files: {
-    'index.ts': 'console.log("Vite + CodeLab");'
+    'index.ts': 'console.log("Vite + CodeLab v0.2.0");'
   }
-});
-
-// Imperative API access
-lab.on('change', () => {
-  console.log('Files changed:', lab.getFiles());
-});
-```
-
----
-
-## 4. Theming (Dark / Light / Auto)
-
-CodeLab uses the **Geist Monochrome** design system with semantic CSS tokens.
-
-To enforce theme programmatically:
-```ts
-CodeLab.mount('#editor', {
-  theme: 'dark', // 'dark' | 'light' | 'auto'
-  // ...
-});
-```
-
-To sync with your website's `data-theme` attribute, CodeLab automatically inspects:
-1. `document.documentElement.getAttribute('data-theme')`
-2. `options.theme`
-3. `prefers-color-scheme` media query
-
-You can override variables in your stylesheet:
-```css
-/* Custom theme overrides */
-.codelab-workbench {
-  --cl-bg: #0d1117;
-  --cl-bg-panel: #161b22;
-  --cl-border: #30363d;
-  --cl-fg: #f0f6fc;
-}
+}).use(typescriptExtension);
 ```

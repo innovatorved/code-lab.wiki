@@ -1,114 +1,49 @@
-# Node.js & Bun Runtime APIs
+# Node.js v22, Bun v1.1 & WASI C++20 Runtime APIs (`v0.2.0`)
 
-`@innovatorved/code-lab` executes JavaScript and TypeScript inside an isolated Web Worker sandbox. Code executes on the browser's native JavaScript JIT at full hardware speed (~5 ms startup).
+`@innovatorved/code-lab` executes JavaScript, TypeScript, and WebAssembly C++20 binaries inside an isolated Web Worker sandbox with zero backend server dependencies.
 
 ---
 
-## 1. Node.js Built-In Modules (24 Modules)
+## 1. Node.js Built-In Modules (50 Modules)
 
-The following Node.js built-ins are shimmed in pure JavaScript without external dependencies:
+All 50 Node.js built-in modules (`require('fs')` or `import fs from 'node:fs'`) are shimmed in pure JavaScript:
+
+`fs`, `fs/promises`, `path`, `crypto`, `events`, `stream`, `stream/promises`, `stream/web`, `stream/consumers`, `http`, `https`, `http2`, `net`, `tls`, `dgram`, `zlib`, `util`, `util/types`, `assert`, `assert/strict`, `buffer`, `url`, `querystring`, `timers`, `timers/promises`, `perf_hooks`, `string_decoder`, `dns`, `dns/promises`, `os`, `child_process`, `worker_threads`, `vm`, `readline`, `readline/promises`, `async_hooks`, `diagnostics_channel`, `v8`, `domain`, `cluster`, `repl`, `inspector`, `trace_events`, `wasi`, `tty`, `constants`, `console`, `module`, `process`, and `node:test`.
 
 | Module | Key Methods & Classes Supported |
 | :--- | :--- |
-| `fs` & `node:fs` | `readFileSync`, `writeFileSync`, `appendFileSync`, `readdirSync`, `statSync`, `lstatSync`, `existsSync`, `mkdirSync`, `rmdirSync`, `rmSync`, `unlinkSync`, `renameSync`, `truncateSync`, `openSync`, `readSync`, `writeSync`, `closeSync`, `fsyncSync`, `fstatSync`, `createReadStream`, `createWriteStream`. |
-| `fs/promises` | Full promise-based async filesystem: `readFile`, `writeFile`, `appendFile`, `readdir`, `stat`, `lstat`, `mkdir`, `unlink`, `rm`, `rename`, `open` (with `FileHandle`). |
-| `http` & `node:http` | In-memory loopback HTTP server and client: `createServer`, `request`, `get`, `Agent`, `Server`. Registers virtual listening ports (`:3000`, `:8080`) that can be reached via `curl` and `fetch()`. |
-| `net` & `node:net` | In-memory virtual TCP loopback: `createServer`, `connect`, `createConnection`, `Socket`, `Server`, `isIP`. Used for custom binary RPC and Redis protocol engines. |
-| `stream` & `node:stream`| `Readable`, `Writable`, `Duplex`, `Transform`, `PassThrough`, `pipeline`, `finished`. Fully compatible with async iterators (`for await (const chunk of stream)`). |
-| `events` & `node:events`| Complete `EventEmitter` with `on`, `once`, `emit`, `removeListener`, `listenerCount`, `prependListener`. |
-| `crypto` & `node:crypto`| Synchronous pure-JS implementations: `createHash('sha256' \| 'md5')`, `createHmac('sha256', key)`, `timingSafeEqual`, `randomUUID`, `randomBytes`. |
-| `zlib` & `node:zlib` | IEEE 802.3 `crc32(buffer)` implementation matching POSIX and gzip specs. |
-| `path` & `node:path` | `join`, `resolve`, `dirname`, `basename`, `extname`, `sep`, `delimiter`, `isAbsolute`, `normalize`. |
-| `os` & `node:os` | `tmpdir()`, `platform()`, `arch()`, `homedir()`, `hostname()`, `EOL`. |
-| `buffer` | Full Node `Buffer` class: `Buffer.from`, `Buffer.alloc`, `Buffer.concat`, `Buffer.byteLength`, `.readUInt32BE`, `.writeUInt32BE`, `.readBigUInt64BE`, `.toString('utf8'\|'hex'\|'base64'\|'base64url')`, `.subarray`. |
-| `util` & `node:util` | `format` (printf-style `%s`, `%d`, `%j`), `inspect`, `promisify`, `callbackify`, `inherits`, `types`. |
-| `url` & `node:url` | Standard `URL`, `URLSearchParams`, `fileURLToPath`, `pathToFileURL`. |
-| `querystring` | `parse`, `stringify`, `escape`, `unescape`. |
-| `timers` & `timers/promises` | `setTimeout`, `clearTimeout`, `setInterval`, `clearInterval`, `setImmediate`, `clearImmediate`, and `setTimeout(ms)` promise. |
-| `perf_hooks` | `performance.now()`, `performance.mark()`, `performance.measure()`. |
-| `assert` & `node:assert/strict` | `ok`, `equal`, `strictEqual`, `deepStrictEqual`, `notStrictEqual`, `throws`, `rejects`, `match`, `fail`. |
-| `node:test` | Structured test harness with `test(name, fn)`, subtests, assertions, and per-test timing capture. |
-| `process` | `process.env`, `process.argv`, `process.cwd()`, `process.uptime()`, `process.memoryUsage()`, `process.nextTick()`, `process.stdout.write()`. |
-| `console` | `log`, `info`, `warn`, `error`, `table` (ASCII tables), `dir`, `time` / `timeEnd`, `count`, `group` / `groupEnd`, `trace`. |
+| `fs` & `fs/promises` | `readFileSync`, `writeFileSync`, `appendFileSync`, `readdirSync`, `statSync`, `lstatSync`, `existsSync`, `mkdirSync`, `rmdirSync`, `rmSync`, `unlinkSync`, `renameSync`, `copyFileSync`, `cpSync`, `symlinkSync`, `readlinkSync`, `openSync`, `readSync`, `writeSync`, `fsyncSync`, `closeSync`, `createReadStream`, `createWriteStream`, plus full `fs/promises`. |
+| `http`, `https`, `http2` | In-memory loopback HTTP server and client: `createServer`, `request`, `get`, `Agent`, `Server`. Registers virtual listening ports (`:3000`, `:8080`) reachable via `curl`, `fetch()`, and the Web Preview tab. |
+| `net`, `tls`, `dgram` | In-memory virtual TCP/UDP loopback: `createServer`, `connect`, `createConnection`, `Socket`, `Server`, `isIP`. |
+| `crypto` & `zlib` | `createHash('sha256' \| 'sha512' \| 'md5')`, `createHmac`, `randomUUID`, `randomBytes`, `timingSafeEqual`, `scryptSync`, `pbkdf2Sync`, and `zlib` (`gzipSync`, `gunzipSync`, `deflateSync`, `inflateSync`, `crc32`). |
+| `node:test` & `assert/strict` | Structured test harness with `describe`, `test`, `it`, `before`, `after`, `beforeEach`, `afterEach`, subtests, assertions, and per-test timing capture. |
+| `wasi` (`node:wasi`) | Full **WASI Preview 1** host implementation (`args_get`, `environ_get`, `fd_read`, `fd_write`, `fd_seek`, `fd_close`, `path_open`, `clock_time_get`, `random_get`, `proc_exit`) backed directly by the POSIX Virtual File System. |
 
 ---
 
-## 2. Bun Runtime APIs
+## 2. Bun v1.1 Runtime APIs (`Bun`, `'bun'`, `'bun:test'`, `'bun:sqlite'`)
 
-CodeLab supports native TypeScript execution and implements Bun-standard APIs:
-
-### `Bun.serve({ port, fetch, routes })`
-Start high-performance HTTP servers directly in the browser:
-```ts
-const server = Bun.serve({
-  port: 3000,
-  fetch(req) {
-    const url = new URL(req.url);
-    if (url.pathname === '/health') {
-      return new Response(JSON.stringify({ status: 'ok' }), {
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-    return new Response('Not Found', { status: 404 });
-  }
-});
-```
-
-### `Bun.file(path)` & `Bun.write(path, data)`
-Read and write virtual files with Web standard streams and blobs:
-```ts
-// Write file
-await Bun.write('config.json', JSON.stringify({ rateLimit: 100 }));
-
-// Read file
-const file = Bun.file('config.json');
-const data = await file.json();
-console.log(data.rateLimit); // 100
-```
-
-### Additional `Bun.*` Utilities
-- `Bun.sleep(ms)`: Promise that resolves after `ms` milliseconds.
-- `Bun.hash(data)`: Fast 64-bit non-cryptographic hash.
-- `Bun.deepEquals(a, b)`: Deep structural equality check.
-- `Bun.version`: Current Bun compatibility version string (`"1.1.20"`).
-
-### `bun:test`
-Standard Jest / Vitest-compatible test assertions:
-```ts
-import { describe, test, it, expect, beforeEach } from 'bun:test';
-
-describe('Consistent Hash Ring', () => {
-  test('distributes keys evenly', () => {
-    expect(ring.getNode('user:101')).toBe('node-a');
-    expect([1, 2, 3]).toContain(2);
-    expect(() => ring.removeNode('nonexistent')).toThrow();
-  });
-});
-```
-
-### `bun:sqlite`
-In-memory SQLite emulator for system design challenges:
-```ts
-import { Database } from 'bun:sqlite';
-
-const db = new Database(':memory:');
-db.run('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);');
-db.run('INSERT INTO users (name) VALUES (?), (?);', ['Alice', 'Bob']);
-
-const users = db.query('SELECT * FROM users;').all();
-console.log(users);
-```
+- **`Bun.serve({ port, fetch, error })`**: Starts an HTTP server bound directly to the shared `VirtualPortTable`.
+- **`Bun.file(path)` & `Bun.write(dest, data)`**: Reads and writes files directly to the POSIX VFS using Web standard `Blob` / `Response` streams.
+- **`bun:sqlite` (`new Database(':memory:' | '/workspace/app.db')`)**: Relational SQL engine supporting `CREATE TABLE`, `DROP TABLE`, `INSERT`, `UPDATE`, `DELETE`, `SELECT`, `WHERE`, `GROUP BY`, `ORDER BY`, `LIMIT`, `OFFSET`, aggregates (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`), parameterized queries, and `db.transaction(fn)`.
+- **`bun:test`**: Jest/Vitest-compatible `expect()` matchers (`toBe`, `toEqual`, `toContain`, `toThrow`, `toHaveLength`, etc.) plus `describe`, `test`, `it`, `beforeAll`, `afterAll`, `beforeEach`, `afterEach`, and `mock()`.
+- **`Bun.password`, `Bun.hash()`, `Bun.sleep()`, `Bun.spawn()`**: Native Bun utility shims.
 
 ---
 
-## 3. Package Management (`npm` & `bun add`)
+## 3. Real C++20 in WebAssembly (`@innovatorved/code-lab/extensions/cpp`)
 
-CodeLab resolves external bare specifiers (`import lodash from 'lodash'` or `require('zod')`) on the fly:
+CodeLab `v0.2.0` ships an opt-in WebAssembly Clang/LLVM + LLD (`wasm-ld`) + WASI `libc++` sysroot toolchain (`~35 MB` downloaded on demand and cached in `IndexedDB`):
 
-1. **Terminal Command**: Run `npm install <pkg>` or `bun add <pkg>` in the integrated terminal:
-   ```bash
-   bun add zod
-   bun add nanoid
-   ```
-2. **Auto-Fetch**: CodeLab fetches pre-bundled ESM/CJS builds from `esm.sh` or `cdn.jsdelivr.net` and writes them into `/workspace/node_modules/<pkg>`.
-3. **`package.json` Sync**: CodeLab automatically adds the package to dependencies in `/workspace/package.json` and updates the file tree.
+- **Standards Supported**: `-std=c++17`, `-std=c++20` *(default)*, `-std=c++23`.
+- **Optimization Levels**: `-O0`, `-O1`, `-O2` *(default)*, `-O3`.
+- **Pre-Mounted Headers in VFS**:
+  - `<bits/stdc++.h>`: Competitive programming STL header umbrella.
+  - `<codelab/dsa.hpp>`: `ListNode`, `TreeNode`, `buildLinkedList`, `linkedListToVector`, `buildBinaryTree`.
+  - `<codelab/test.hpp>`: `DESCRIBE`, `TEST`, `ASSERT_TRUE`, `ASSERT_EQ`, `ASSERT_NE`, `CODELAB_TEST_EXIT_CODE()` for unit testing and Guided Lab step verification.
+
+---
+
+## 4. Package Management (`npm`, `pnpm` & `bun add`)
+
+Run `npm i <pkg>`, `pnpm add <pkg>`, or `bun add <pkg>` in the terminal to fetch real packages and transitive dependencies from jsDelivr into `/workspace/node_modules/<pkg>` and update `/workspace/package.json`.

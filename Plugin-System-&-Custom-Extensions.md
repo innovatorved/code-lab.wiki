@@ -1,10 +1,74 @@
-# Plugin System & Custom Extensions
+# Plugin System & Modular Extensions (`v0.2.0`)
 
-`@innovatorved/code-lab` includes a lightweight, synchronous plugin architecture (`instance.use(plugin, options)`) and a dual event bus (imperative `.on()` / `.off()` subscriptions + DOM `CustomEvent` bubbling) for extending the workbench with telemetry, LMS grading hooks, custom workspace snapshotting, and automated coaching.
+`@innovatorved/code-lab` provides a modular extension architecture (`instance.use(plugin, options)`) and a dual event bus (imperative `.on()` / `.off()` subscriptions + DOM `CustomEvent` bubbling) for extending the workbench with language runtimes (`javascript`, `typescript`, `cpp`), guided challenges (`guided-lab`), telemetry, LMS grading hooks, and custom workspace snapshotting.
 
 ---
 
-## 1. Registering Plugins
+## 1. Built-In Modular Extensions (`@innovatorved/code-lab/extensions/*`)
+
+By default, `@innovatorved/code-lab` boots as a lean, zero-dependency browser IDE with JavaScript (`node` v22 & `bun` v1.1) enabled out of the box. Additional languages and curriculum features are opt-in subpath extensions:
+
+| Subpath Import | Exported Functions | Bundle Impact | Description |
+| :--- | :--- | :--- | :--- |
+| `@innovatorved/code-lab/extensions/javascript` | `javascriptExtension`, `createJavascriptExtension` | `0 MB` (Built-in) | Zero-dependency JavaScript (Node.js v22 & Bun v1.1) language registration (`id: 'js'`, `entry: 'demo.js'`, `testEntry: 'test.js'`). Pre-registered by default. |
+| `@innovatorved/code-lab/extensions/typescript` | `typescriptExtension`, `createTypescriptExtension` | `0 MB` (Built-in transpiler) | Opt-in TypeScript language registration (`id: 'ts'`, `entry: 'demo.ts'`, `testEntry: 'test.ts'`) with in-worker TS/TSX transpilation and `tsc` diagnostics. |
+| `@innovatorved/code-lab/extensions/cpp` | `cppExtension`, `createCppExtension`, `compileAndRunCpp`, `CPP_BUILTIN_HEADERS` | `~35 MB` on demand (Cached in `IndexedDB`) | Opt-in **Real C++20 in WebAssembly** toolchain (`Clang/LLVM` + `wasm-ld` + WASI `libc++` sysroot) with `<bits/stdc++.h>`, `<codelab/dsa.hpp>`, `<codelab/test.hpp>`, and POSIX shell `g++` / `clang++` / `c++` + `./a.out` execution. |
+| `@innovatorved/code-lab/extensions/guided-lab` | `guidedLabExtension`, `createGuidedLabExtension` | `0 MB` | Opt-in TutorialKit / Codedamn-style step-by-step challenge drawer, hints, solution diffing, and multi-language (`JS` / `TS` / `C++20`) switcher. |
+
+### Using Language & Guided Lab Extensions Together
+
+```ts
+import CodeLab from '@innovatorved/code-lab';
+import { typescriptExtension } from '@innovatorved/code-lab/extensions/typescript';
+import { cppExtension } from '@innovatorved/code-lab/extensions/cpp';
+import { guidedLabExtension } from '@innovatorved/code-lab/extensions/guided-lab';
+
+const lab = CodeLab.mount('#ide', {
+  id: 'lru-cache-lab',
+  title: 'LRU Cache (JS / TS / C++20)',
+  language: 'cpp'
+})
+  .use(typescriptExtension)
+  .use((wb) =>
+    cppExtension(wb, {
+      std: 'c++20',          // 'c++17' | 'c++20' | 'c++23'
+      optLevel: '-O2',       // '-O0' | '-O1' | '-O2' | '-O3'
+      cacheInIndexedDB: true // Persist ~35 MB Clang/WASI assets in IndexedDB
+    })
+  )
+  .use((wb) =>
+    guidedLabExtension(wb, {
+      steps: [
+        {
+          id: 'step-1',
+          title: 'Step 1: O(1) get and put',
+          targetFile: 'src/lru.hpp',
+          instructions: 'Implement `LRUCache::get` and `LRUCache::put` using `std::list` and `std::unordered_map`.',
+          testNames: ['evicts least recently used key']
+        }
+      ],
+      cppStarterFiles: {
+        'src/lru.hpp': '#pragma once\n#include <bits/stdc++.h>\nclass LRUCache {\npublic:\n  LRUCache(int cap) {}\n  int get(int key) { return -1; }\n  void put(int key, int val) {}\n};\n',
+        'src/test.cpp': '#include <codelab/test.hpp>\n#include "lru.hpp"\nint main() {\n  DESCRIBE("LRUCache", {\n    TEST("evicts least recently used key", {\n      LRUCache cache(2);\n      cache.put(1, 10);\n      cache.put(2, 20);\n      ASSERT_EQ(cache.get(1), 10);\n      cache.put(3, 30);\n      ASSERT_EQ(cache.get(2), -1);\n    });\n  });\n  return CODELAB_TEST_EXIT_CODE();\n}\n'
+      }
+    })
+  );
+```
+
+### Built-In C++20 Headers (`CPP_BUILTIN_HEADERS`)
+
+When `cppExtension` is installed (or `compileAndRunCpp` is called), the virtual filesystem automatically mounts:
+- `<bits/stdc++.h>`: Competitive programming umbrella header (`<iostream>`, `<vector>`, `<string>`, `<algorithm>`, `<map>`, `<unordered_map>`, `<set>`, `<unordered_set>`, `<queue>`, `<stack>`, `<deque>`, `<list>`, `<numeric>`, `<functional>`, `<memory>`, `<optional>`, `<variant>`, `<tuple>`, `<cmath>`, `<climits>`, `<cassert>`, etc.).
+- `<codelab/dsa.hpp>`: Standard LeetCode/DSA structures and builders:
+  - `struct ListNode { int val; ListNode *next; ... }`
+  - `struct TreeNode { int val; TreeNode *left; TreeNode *right; ... }`
+  - `ListNode* buildLinkedList(const std::vector<int>& vals)` & `std::vector<int> linkedListToVector(ListNode* head)`
+  - `TreeNode* buildBinaryTree(const std::vector<std::optional<int>>& vals)`
+- `<codelab/test.hpp>`: Structured test harness (`DESCRIBE(suite, block)`, `TEST(name, block)`, `ASSERT_TRUE(cond)`, `ASSERT_EQ(a, b)`, `ASSERT_NE(a, b)`, `CODELAB_TEST_EXIT_CODE()`) that streams structured JSON test events directly into CodeLab's **Test Suite** drawer and **Verify Step** engine.
+
+---
+
+## 2. Registering Custom Plugins
 
 Plugins can be passed either at initialization time via `options.plugins` or dynamically via `instance.use(plugin, options)`.
 
@@ -38,32 +102,9 @@ const lab = CodeLab.mount('#ide', {
 });
 ```
 
-### Registering Plugins Imperatively via `.use()`
-
-```js
-const autoSavePlugin = {
-  install(lab, { debounceMs = 1000 } = {}) {
-    let timer = null;
-    lab.on('change', ({ filename, code }) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        const snapshot = lab.exportWorkspace({ includeTests: true });
-        fetch('/api/save-workspace', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(snapshot)
-        });
-      }, debounceMs);
-    });
-  }
-};
-
-lab.use(autoSavePlugin, { debounceMs: 500 });
-```
-
 ---
 
-## 2. Event Bus Reference (`lab.on` / `lab.off`)
+## 3. Event Bus Reference (`lab.on` / `lab.off`)
 
 Every event can be subscribed to using either its short name (e.g. `'run'`) or its namespaced name (e.g. `'codelab:run'`). `lab.on(event, handler)` returns an `unsubscribe()` function.
 
@@ -76,42 +117,5 @@ Every event can be subscribed to using either its short name (e.g. `'run'`) or i
 | `codelab:file-delete` | `file-delete` | `{ labId, filename }` | Fired when a file is deleted from the workspace. |
 | `codelab:step-complete` / `codelab:step:pass` | `step-complete` / `step:pass` | `{ labId, step, stepId, stepIndex, index, completedSteps }` | Fired when all target tests for a guided step pass. |
 | `codelab:lab-complete` | `lab-complete` | `{ labId, completedSteps }` | Fired when all guided steps in the lab have been completed. |
-
-```js
-// Subscribe and later unsubscribe
-const unsubscribe = lab.on('step-complete', (detail) => {
-  console.log('Completed step:', detail.stepId);
-});
-
-// Remove specific listener
-unsubscribe();
-
-// Or remove all listeners for an event
-lab.off('step-complete');
-```
-
----
-
-## 3. Workspace Snapshot & LMS Grading Example
-
-Plugins have full access to the `CodeLabWorkbench` instance API (`getFiles()`, `getFile(path)`, `setFile(path, content)`, `openFile(path)`, `runTests(filter)`, `exportWorkspace()`, `importWorkspace(snapshot)`).
-
-```js
-function lmsSubmissionPlugin(lab, { endpoint }) {
-  lab.on('lab-complete', async ({ labId, completedSteps }) => {
-    const snapshot = lab.exportWorkspace({ includeTests: false });
-    await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        labId,
-        completedSteps,
-        files: snapshot.files,
-        submittedAt: new Date().toISOString()
-      })
-    });
-  });
-}
-
-lab.use(lmsSubmissionPlugin, { endpoint: '/api/labs/submit' });
-```
+| `codelab:cpp-toolchain-status` | `cpp-toolchain-status` | `{ status, progress, message }` | Fired while downloading, caching, or compiling with the WASI C++20 toolchain. |
+| `codelab:csp-violation` | `csp-violation` | `{ blockedURI, violatedDirective, effectiveDirective }` | Fired when a resource in Web Preview is blocked by Content Security Policy. |
