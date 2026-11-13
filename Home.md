@@ -2,7 +2,7 @@
 
 CodeLab is a modular, browser-native IDE workbench, Web Worker execution runtime, POSIX shell, and lightweight SQL playground. Everything runs directly in the client browser with zero backend servers, zero containers, and no cross-origin isolation headers required.
 
-- **Live Cloud IDE**: [code-lab-3dr.pages.dev](https://code-lab-3dr.pages.dev)
+- **Live Cloud IDE**: [code-lab.vedgupta.in](https://code-lab.vedgupta.in/)
 - **Package Registry**: [@innovatorved/code-lab on npm](https://www.npmjs.com/package/@innovatorved/code-lab)
 
 ---
