@@ -1,82 +1,67 @@
-# Authoring Guided Labs & Step-by-Step Challenges (`v0.2.0`)
+# Authoring Guided Labs (`v0.4.0`)
 
-CodeLab provides a structured, Codedamn and TutorialKit-style guided curriculum workflow (`@innovatorved/code-lab/extensions/guided-lab`) where learners solve progressive algorithmic or system design steps with automated test verification across **JavaScript**, **TypeScript**, and **C++20 (WebAssembly)**.
+CodeLab provides an opt-in step-by-step challenge engine (`@innovatorved/code-lab/extensions/guided-lab`) supporting progressive coding labs across **JavaScript**, **TypeScript**, **C++20 (WASI)**, **Python 3.12 (WASI)**, and **SQL (`PostgreSQL 18` / `SQLite 3`)**.
 
 ---
 
-## 1. Step Schema (`CodeLabStep`)
+## 1. `CodeLabStep` Schema
 
-Each guided step in `options.steps` defines:
+Each step in `steps` defines targeted instructions, editor focus, hints, and automated verification filters:
 
 ```ts
 interface CodeLabStep {
-  /** Unique step ID */
-  id: string;
-
-  /** Title displayed in the step progress header */
-  title: string;
-
-  /** Theoretical concept summary displayed in the highlight box */
-  concept?: string;
-
-  /** Detailed markdown instructions explaining requirements & invariants */
-  instructions: string;
-
-  /** File to automatically open when this step is selected */
-  targetFile?: string;
-
-  /** Class/function name or TODO marker to focus in Monaco editor */
-  targetSymbol?: string;
-
-  /** Collapsible code hint or mathematical formula */
-  hint?: string;
-
-  /** Array of test names from test.js / test.ts / test.cpp required to mark this step complete */
-  testNames?: string[];
+  id: string;            // Unique step identifier
+  title: string;         // Step title shown in the stepper header
+  concept?: string;      // Optional concept callout summary
+  instructions: string;  // GFM Markdown instructions (tables, [!TIP] alerts, code blocks)
+  targetFile?: string;   // File automatically opened when selecting the step
+  targetSymbol?: string; // Function, class, or TODO symbol focused in the editor
+  hint?: string;         // Collapsible hint markdown
+  testNames?: string[];  // Test names required to pass this step
 }
 ```
 
 ---
 
-## 2. Modular Extension Architecture (`@innovatorved/code-lab/extensions/guided-lab`)
-
-In CodeLab `v0.2.0`, the guided stepper, hint panel, and multi-language (`JS` / `TS` / `C++20`) switcher are packaged as an opt-in modular extension (`@innovatorved/code-lab/extensions/guided-lab`). When omitted, CodeLab boots as a lean, general-purpose browser IDE.
+## 2. Multi-Language Guided Lab (`JS` / `TS` / `C++20` / `Python 3.12`)
 
 ```ts
 import CodeLab from '@innovatorved/code-lab';
 import { typescriptExtension } from '@innovatorved/code-lab/extensions/typescript';
 import { cppExtension } from '@innovatorved/code-lab/extensions/cpp';
+import { pythonExtension } from '@innovatorved/code-lab/extensions/python';
 import { guidedLabExtension } from '@innovatorved/code-lab/extensions/guided-lab';
 
 const ide = CodeLab.mount('#container', {
   id: 'binary-search-lab',
-  title: 'Binary Search (JS / TS / C++20)',
-  language: 'cpp'
+  title: 'Binary Search',
+  language: 'py'
 })
   .use(typescriptExtension)
   .use((wb) => cppExtension(wb, { std: 'c++20' }))
+  .use((wb) => pythonExtension(wb, { cacheInIndexedDB: true }))
   .use((wb) =>
     guidedLabExtension(wb, {
       starterFiles: {
         'src/solution.js': 'module.exports = { search: (nums, target) => -1 };\n',
         'src/test.js': 'const { test } = require("node:test");\nconst assert = require("node:assert/strict");\nconst { search } = require("./solution");\ntest("finds target", () => assert.equal(search([-1,0,3,5,9,12], 9), 4));\n'
       },
-      tsStarterFiles: {
-        'src/solution.ts': 'export function search(nums: number[], target: number): number { return -1; }\n',
-        'src/test.ts': 'import { test } from "node:test";\nimport assert from "node:assert/strict";\nimport { search } from "./solution";\ntest("finds target", () => assert.equal(search([-1,0,3,5,9,12], 9), 4));\n'
-      },
       cppStarterFiles: {
-        'src/solution.hpp': '#pragma once\n#include <bits/stdc++.h>\nint search(const std::vector<int>& nums, int target) {\n  return -1;\n}\n',
-        'src/test.cpp': '#include <codelab/test.hpp>\n#include "solution.hpp"\nint main() {\n  DESCRIBE("Binary Search", {\n    TEST("finds target", {\n      ASSERT_EQ(search({-1, 0, 3, 5, 9, 12}, 9), 4);\n    });\n  });\n  return CODELAB_TEST_EXIT_CODE();\n}\n'
+        'src/solution.hpp': '#pragma once\n#include <bits/stdc++.h>\nint search(const std::vector<int>& nums, int target) { return -1; }\n',
+        'src/test.cpp': '#include <codelab/test.hpp>\n#include "solution.hpp"\nint main() {\n  DESCRIBE("Binary Search", {\n    TEST("finds target", { ASSERT_EQ(search({-1,0,3,5,9,12}, 9), 4); });\n  });\n  return CODELAB_TEST_EXIT_CODE();\n}\n'
+      },
+      pyStarterFiles: {
+        'src/solution.py': 'def search(nums: list[int], target: int) -> int:\n    return -1\n',
+        'src/test_solution.py': 'from codelab_test import describe, it, assert_equal\nfrom solution import search\nwith describe("Binary Search"):\n    with it("finds target"):\n        assert_equal(search([-1,0,3,5,9,12], 9), 4)\n'
       },
       steps: [
         {
           id: 'step-1',
           title: 'Step 1: O(log N) Binary Search',
-          targetFile: 'src/solution.hpp',
+          targetFile: 'src/solution.py',
           targetSymbol: 'search',
-          instructions: 'Return the 0-based index of `target` in sorted vector `nums`, or `-1` if not present.',
-          hint: 'Maintain `lo = 0` and `hi = (int)nums.size() - 1` and bisect with `mid = lo + (hi - lo) / 2`.',
+          instructions: 'Return the 0-based index of `target` in sorted `nums`, or `-1` if absent.',
+          hint: 'Bisect `[lo, hi]` with `mid = (lo + hi) // 2`.',
           testNames: ['finds target']
         }
       ]
@@ -86,14 +71,30 @@ const ide = CodeLab.mount('#container', {
 
 ---
 
-## 3. How Verification Works Across JS, TS, and C++20
+## 3. SQL Guided Labs (`lang: 'sql'` + `sqlRunner`)
 
-When the learner clicks **Verify Step** (`Cmd / Ctrl + Enter`):
-1. CodeLab gathers the `testNames` declared on the active step.
-2. Depending on the active language (`js`, `ts`, or `cpp`):
-   - **JavaScript / TypeScript**: The Web Worker executes `testEntry` (`test.js` or `test.ts`) filtering only those test names.
-   - **C++20 (`cppExtension`)**: The WebAssembly Clang/LLVM + LLD toolchain compiles `cppTestEntry` (`test.cpp` or `src/test.cpp`) to a WASI binary, executes it, parses `<codelab/test.hpp>` assertions, and filters by `testNames`.
-3. If all target tests for the step pass:
-   - The step progress badge turns green.
-   - `onStepComplete(step, index)` and `codelab:step-complete` fire.
-   - If it is the final step, `onLabComplete(labId)` and `codelab:lab-complete` fire.
+Single-file SQL Guided Labs streamline the workbench UI (hiding multi-file explorer and POSIX shell tabs) while providing step instructions, hints, diffs, and tabular result verification:
+
+```ts
+const sqlLab = CodeLab.mount('#sql-lab', {
+  lang: 'sql',
+  sqlDialect: 'postgres',
+  code: 'SELECT id, email FROM customers;',
+  steps: [
+    {
+      id: 'step-1',
+      title: 'Sort customers by ID',
+      instructions: 'Return `id` and `email` ordered ascending by `id`.'
+    }
+  ],
+  async sqlRunner({ sql, mode }) {
+    return {
+      columns: ['id', 'email'],
+      rows: [[1, 'ada@analytical.org'], [2, 'grace@compiler.org']],
+      rowCount: 2,
+      durationMs: 1.4,
+      verification: { passed: true, message: 'Row order matches expected output.' }
+    };
+  }
+});
+```

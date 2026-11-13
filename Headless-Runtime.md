@@ -1,25 +1,13 @@
-# Headless Runtime (No UI Execution — `v0.2.0`)
+# Headless Runtime (`v0.4.0`)
 
-You can use `@innovatorved/code-lab/runtime` (for JavaScript and TypeScript) and `compileAndRunCpp` from `@innovatorved/code-lab/extensions/cpp` (for C++20) to execute code, test suites, or bash pipelines programmatically without rendering the Monaco editor or any UI components.
-
----
-
-## 1. Importing the Headless Runtime
-
-```js
-// JavaScript & TypeScript (Node.js v22 + Bun v1.1)
-import { executeInWorker, executeInVirtualRuntime, cancelWorkerExecution } from '@innovatorved/code-lab/runtime';
-
-// Real C++20 in WebAssembly (Clang/LLVM + WASI Preview 1)
-import { compileAndRunCpp } from '@innovatorved/code-lab/extensions/cpp';
-```
+Execute untrusted JavaScript, TypeScript, C++20 WASI, or Python 3.12 WASI code and unit test suites programmatically with **zero DOM or editor UI** — ideal for automated grading, benchmarks, and background verification.
 
 ---
 
-## 2. Running JS / TS Scripts & Test Suites (`executeInWorker`)
+## 1. JavaScript & TypeScript (`@innovatorved/code-lab/runtime`)
 
-```js
-import { executeInWorker } from '@innovatorved/code-lab/runtime';
+```ts
+import { executeInWorker, cancelWorkerExecution } from '@innovatorved/code-lab/runtime';
 
 const res = await executeInWorker({
   mode: 'test',
@@ -31,50 +19,42 @@ const res = await executeInWorker({
       const assert = require('node:assert/strict');
       const { add } = require('./math');
 
-      test('adds two numbers', () => {
+      test('adds numbers', () => {
         assert.equal(add(2, 3), 5);
       });
     `
   }
 });
 
-console.log(res.ok, res.testResults);
+console.log(res.ok, res.durationMs, res.testResults);
+```
+
+Cancel an in-flight worker at any time (for example on a timeout):
+
+```ts
+cancelWorkerExecution('Execution timed out');
 ```
 
 ---
 
-## 3. Running Headless C++20 Code & Unit Tests (`compileAndRunCpp`)
+## 2. Headless C++20 WASI (`compileAndRunCpp`)
 
-```js
+```ts
 import { compileAndRunCpp } from '@innovatorved/code-lab/extensions/cpp';
 
-const res = await compileAndRunCpp({
+const cppRes = await compileAndRunCpp({
   mode: 'test',
   entry: 'test.cpp',
   std: 'c++20',
   optLevel: '-O2',
   files: {
-    'solution.hpp': `
-      #pragma once
-      #include <bits/stdc++.h>
-      int twoSumCount(const std::vector<int>& nums, int target) {
-        std::unordered_set<int> seen;
-        int pairs = 0;
-        for (int x : nums) {
-          if (seen.count(target - x)) ++pairs;
-          seen.insert(x);
-        }
-        return pairs;
-      }
-    `,
+    'solution.hpp': '#pragma once\n#include <bits/stdc++.h>\nint square(int x) { return x * x; }\n',
     'test.cpp': `
       #include <codelab/test.hpp>
       #include "solution.hpp"
       int main() {
-        DESCRIBE("twoSumCount", {
-          TEST("counts matching pairs", {
-            ASSERT_EQ(twoSumCount({1, 5, 7, -1}, 6), 2);
-          });
+        DESCRIBE("square", {
+          TEST("squares negative integers", { ASSERT_EQ(square(-4), 16); });
         });
         return CODELAB_TEST_EXIT_CODE();
       }
@@ -82,16 +62,20 @@ const res = await compileAndRunCpp({
   }
 });
 
-console.log('Passed:', res.ok);
-console.log('Tests:', res.testResults);
+console.log(cppRes.ok, cppRes.testResults);
 ```
 
 ---
 
-## 4. Cancelling In-Flight Execution
+## 3. Headless SQL Formatting & Diagnostics (`@innovatorved/code-lab/sql`)
 
-```js
-import { cancelWorkerExecution } from '@innovatorved/code-lab/runtime';
+All SQL intelligence helpers are pure functions usable in Node, Bun, or Web Workers without a DOM:
 
-cancelWorkerExecution('User cancelled operation');
+```ts
+import { formatSql, completeSql, parseSqlEngineError } from '@innovatorved/code-lab/sql';
+
+const formatted = formatSql('select id, email from users where active = true;', {
+  dialect: 'postgres',
+  keywordCase: 'upper'
+});
 ```

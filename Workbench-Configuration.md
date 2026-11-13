@@ -1,10 +1,10 @@
-# Workbench Configuration & API Reference (`v0.2.0`)
+# Workbench Configuration & API Reference (`v0.4.0`)
 
-Complete reference of options, methods, events, and shortcuts for `CodeLab.mount(container, options)` and `new CodeLab.Workbench(container, options)`.
+Complete reference of mount options, `.codelab/*` workspace dotfiles, extension slots, instance methods, and keyboard shortcuts for `CodeLab.mount(container, options)`.
 
 ---
 
-## 1. Options (`CodeLabOptions`)
+## 1. Mount Options (`CodeLabOptions`)
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -12,96 +12,72 @@ Complete reference of options, methods, events, and shortcuts for `CodeLab.mount
 | `title` | `string` | `id` | Title displayed in the workbench topbar header. |
 | `summary` | `string` | `''` | Brief description displayed in the guide pane when `README.md` is absent. |
 | `mode` | `'guided' \| 'sandbox'` | `'sandbox'` | Initial mode (`'guided'` when `guidedLabExtension` or `steps` are provided). |
-| `language` | `'js' \| 'ts' \| 'cpp'` | `'js'` | Initial active language (`'ts'` requires `typescriptExtension`; `'cpp'` requires `cppExtension`). |
-| `theme` | `'dark' \| 'light' \| 'auto'` | `'auto'` | Force dark or light mode, or follow system / `data-theme`. |
-| `persistState` | `boolean` | `true` | When `false`, disables persistent storage and maintains files in memory only. |
-| `files` | `Record<string, string>` | `{}` | JavaScript workspace or solution files map (`filename` → code). |
-| `starterFiles` | `Record<string, string>` | `{}` | Initial JavaScript files for Guided mode (typically containing `// TODO` stubs). |
-| `solutionFiles` | `Record<string, string>` | `{}` | Explicit JavaScript solution files (used by Solution Diff viewer). |
-| `tsFiles` | `Record<string, string>` | `{}` | TypeScript workspace or solution files. |
-| `tsStarterFiles` | `Record<string, string>` | `{}` | TypeScript starter files. |
-| `tsSolutionFiles` | `Record<string, string>` | `{}` | Explicit TypeScript solution files. |
-| `cppFiles` | `Record<string, string>` | `{}` | C++20 workspace or solution files. |
-| `cppStarterFiles` | `Record<string, string>` | `{}` | C++20 starter files (e.g. `src/solution.hpp`, `src/main.cpp`, `src/test.cpp`). |
-| `cppSolutionFiles` | `Record<string, string>` | `{}` | Explicit C++20 reference solution files. |
-| `entry` | `string` | `'demo.js'` | Entrypoint file executed by the **Run** button (`demo.js`, `demo.ts`, or `main.cpp`). |
-| `testEntry` | `string` | `'test.js'` | Entrypoint file executed by **Verify Step** / **Run Tests** (`test.js`, `test.ts`, or `test.cpp`). |
-| `cppEntry` | `string` | `'main.cpp'` | Explicit C++ entrypoint override when `language === 'cpp'`. |
-| `cppTestEntry` | `string` | `'test.cpp'` | Explicit C++ test entrypoint override when `language === 'cpp'`. |
-| `steps` | `CodeLabStep[]` | `[]` | Array of step definitions for Guided challenge progression. |
-| `stepIndex` | `number` | `0` | Initial active step index (0-based). |
-| `previewCsp` | `'balanced' \| 'strict' \| 'permissive' \| string` | `'balanced'` | Content Security Policy preset or custom directive string for Web Preview iframes and `preview-sw.js`. |
-| `backLabel` | `string` | `'← Back'` | Label for the back button. Only rendered if `onClose` is provided. |
-| `monacoUrl` | `string` | CDN | Custom base URL for Monaco Editor loader. |
-| `onClose` | `() => void` | `null` | Callback triggered when back/close button is clicked. |
-| `onStepComplete` | `(step, idx) => void` | `null` | Fired when all tests for the current step pass. |
-| `onLabComplete` | `(labId) => void` | `null` | Fired when all steps in the lab have passed. |
-| `onRun` | `(result) => void` | `null` | Fired whenever code execution finishes (demo, tests, or REPL). |
-| `onTestResult` | `(result) => void` | `null` | Fired specifically when test suite execution finishes. |
-| `onCodeChange` | `(file, code) => void`| `null` | Fired whenever any file is edited in Monaco or VFS. |
+| `language` / `lang` | `'js' \| 'ts' \| 'cpp' \| 'python' \| 'sql'` | `'js'` | Initial active language (`ts`, `cpp`, `python` register via `.use()` extensions; `sql` runs SQL Guided Labs). |
+| `theme` | `'dark' \| 'light' \| 'high-contrast' \| 'auto'` | `'auto'` | Active color theme or system / `data-theme` sync. |
+| `persistState` | `boolean` | `true` | Persist workspace files in browser storage across reloads. |
+| `files` | `Record<string, string>` | `{}` | Workspace files map (`filename` → source code). |
+| `starterFiles` / `solutionFiles` | `Record<string, string>` | `{}` | Starter stubs and reference solution files for JavaScript Guided Labs. |
+| `tsFiles` / `tsStarterFiles` / `tsSolutionFiles` | `Record<string, string>` | `{}` | TypeScript workspace, starter, and solution files. |
+| `cppFiles` / `cppStarterFiles` / `cppSolutionFiles` | `Record<string, string>` | `{}` | C++20 WASI workspace, starter, and solution files. |
+| `pyFiles` / `pyStarterFiles` / `pySolutionFiles` | `Record<string, string>` | `{}` | Python 3.12 WASI workspace, starter, and solution files. |
+| `entry` / `testEntry` | `string` | `'demo.js'` / `'test.js'` | Entrypoint executed by **Run Code** and **Run Tests** / **Verify Step**. |
+| `sqlDialect` | `'postgres' \| 'sqlite'` | `'postgres'` | SQL dialect when `lang: 'sql'`. |
+| `sqlRunner` | `({ sql, mode }) => Promise<SqlRunResult>` | `undefined` | Pluggable query & verification callback for SQL Guided Labs. |
+| `steps` | `CodeLabStep[]` | `[]` | Step definitions for Guided Lab progression. |
+| `previewCsp` | `'balanced' \| 'strict' \| 'permissive' \| string` | `'balanced'` | Content Security Policy applied to Web Preview iframes and `preview-sw.js`. |
+| `plugins` | `CodeLabPlugin[]` | `[]` | Extensions or declarative plugins installed at mount time (`ide.use(...)`). |
+| `onRun` / `onTestResult` | `(result) => void` | `null` | Fired when script or test execution completes. |
+| `onStepComplete` / `onLabComplete` | `Function` | `null` | Fired when a step or the entire Guided Lab passes verification. |
+| `onCodeChange` | `(file, code) => void` | `null` | Fired whenever any workspace file changes. |
 
 ---
 
-## 2. Instance Methods (`workbench.*`)
+## 2. `.codelab/*` Workspace Settings & Keybindings
 
-### Execution & Language Extensions
-- `workbench.runDemo()`: Executes the demo entry file (`options.entry` or language-registered runner).
-- `workbench.runTests(filterTestNames?)`: Executes the test runner (`options.testEntry` or language-registered test runner), optionally filtered by test name(s).
-- `workbench.verifyCurrentStep()`: Executes only the tests mapped to the current guided step.
-- `workbench.stopExecution()`: Immediately terminates in-flight Web Worker execution.
-- `workbench.registerLanguageExtension(descriptor)`: Registers a modular language descriptor (`id`, `label`, `monacoLanguage`, `defaultEntry`, `defaultTestEntry`, `runDemo`, `runTests`).
-- `workbench.getRegisteredLanguages()`: Returns all currently registered language descriptors (`['js']` by default; `['js', 'ts', 'cpp']` when `typescriptExtension` and `cppExtension` are installed).
-- `workbench.setLanguage('js' | 'ts' | 'cpp')`: Switches active language and updates workspace files and Monaco syntax highlighting.
-- `workbench.cloneRepo(repoUrlOrSlug, options?)`: Clones a public GitHub repository (`owner/repo` or URL) directly into the virtual workspace.
+CodeLab resolves settings across 4 scopes (`default < user < workspace < override`) and syncs live with `.codelab/` JSONC files in the virtual filesystem:
 
-### Virtual Filesystem & Tabs
-- `workbench.getFiles()`: Returns a snapshot of all workspace files `{ [path: string]: string }`.
-- `workbench.setFiles(filesMap, options?)`: Replaces or merges workspace files, updates Monaco models, and syncs the tree.
-- `workbench.getFile(path)`: Returns the string content of a file, or `null` if not found.
-- `workbench.setFile(path, content, { open?: boolean })`: Creates or updates a file.
-- `workbench.deleteFile(path)`: Deletes a file from the workspace.
-- `workbench.createFolder(path)`: Creates an empty folder directory node in the tree.
-- `workbench.renameFile(oldPath, newPath)`: Renames a file and updates open tabs.
-- `workbench.renameFolder(oldPrefix, newPrefix)`: Renames a folder and moves all child files.
-- `workbench.duplicateFile(path)`: Duplicates a file (`name.copy.js`).
-- `workbench.openFile(path, symbolToFind?)`: Opens a file tab in the editor and optionally focuses a method/class.
-- `workbench.closeTab(path)`: Closes an open tab while keeping the file intact in the filesystem.
-- `workbench.closeOtherTabs(keepPath)`: Closes all tabs except `keepPath`.
-- `workbench.closeAllTabs()`: Closes all tabs and displays the empty-state screen.
-- `workbench.getOpenTabs()`: Returns an array of currently open tab file paths.
-- `workbench.exportProjectZip()`: Exports the entire workspace as a downloadable `.zip` archive (`Uint8Array`).
-- `workbench.importProjectZip(zipBytes)`: Extracts a `.zip` archive into the workspace with zip-slip path sanitization.
-
-### Modals & Dialogs
-- `workbench.openCommandPalette(mode?)`: Opens the Command Palette (`mode: 'commands'` or `'files'`).
-- `workbench.closeCommandPalette()`: Closes the Command Palette.
-- `workbench.showDiffModal(file?, compareTarget?)`: Opens the line-by-line diff viewer (`compareTarget: 'solution' | 'starter'`).
-- `workbench.showPackagesModal()`: Opens the NPM package quick-installer modal.
-- `workbench.showSolutionModal()`: Opens the reference solution viewer modal.
-- `workbench.exportWorkspace()`: Exports workspace files as a downloadable JSON snapshot.
-- `workbench.importWorkspace(snapshot)`: Imports a JSON snapshot or files map into the workspace.
-
-### Configuration & Lifecycle
-- `workbench.setMode('guided' | 'sandbox')`: Switches between Guided challenge and Sandbox mode.
-- `workbench.selectStep(index, jumpToCode?)`: Jumps to a specific guided step.
-- `workbench.resetLab()`: Resets workspace files to the initial starter template.
-- `workbench.toggleFullscreen()`: Toggles full-screen IDE overlay mode.
-- `workbench.destroy()`: Unmounts Monaco, terminates background workers, and cleans up DOM listeners.
+- **`.codelab/settings.json`**: Configure `workbench.colorTheme`, `editor.fontSize`, `editor.tabSize`, `editor.wordWrap`, `editor.formatOnSave`, `sql.dialect`, and plugin settings.
+- **`.codelab/keybindings.json`**: Customize or unbind (`-commandId`) keyboard chords gated by `when`-clauses (`editorFocus && !editorReadonly`, `terminalFocus`).
+- **`.codelab/tasks.json` & `.codelab/extensions.json`**: Workspace shell tasks and recommended plugins.
+- **Settings Dialog (`Cmd+,` / `ide.openSettings()`)**: Schema-driven `<dialog closedby="any">` UI with live search, User/Workspace scope toggle, and raw JSONC view.
 
 ---
 
-## 3. Keyboard Shortcuts
+## 3. Extension Slots & Public GitHub Cloning (`cloneRepo`)
+
+The workbench exposes modular UI extension slots (`topbar`, `sidebar`, `drawer`, `statusbar`) populated via `ide.use(extension)` or `ide.registerPlugin(manifest)`.
+
+Clone any public GitHub repository directly into `/workspace` with streaming progress via `onProgress`:
+
+```ts
+await ide.cloneRepo('owner/repo', {
+  branch: 'main',
+  targetDir: '/workspace/project',
+  onProgress({ phase, loaded, total, percent, path }) {
+    console.log(`[${phase}] ${percent}% ${path || ''}`);
+  }
+});
+```
+
+---
+
+## 4. Instance Methods (`ide.*`)
+
+- **Execution**: `runDemo()`, `runTests(filterNames?)`, `verifyCurrentStep()`, `stopExecution()`, `setLanguage(lang)`, `registerLanguageExtension(desc)`, `registerPlugin(manifest)`, `use(plugin)`.
+- **Filesystem & Tabs**: `getFiles()`, `setFiles(map)`, `getFile(path)`, `setFile(path, content, opts?)`, `deleteFile(path)`, `createFolder(path)`, `renameFile(oldPath, newPath)`, `openFile(path, symbol?)`, `closeTab(path)`, `exportProjectZip()`, `importProjectZip(bytes)`.
+- **Git & Search**: `getGitStatus()`, `stageGitFile(path)`, `unstageGitFile(path)`, `stageAllGitFiles()`, `commitGitChanges(msg)`, `replaceInWorkspace(query, replacement, opts?)`.
+- **Modals & Lifecycle**: `openSettings()`, `openCommandPalette(mode?)`, `showDiffModal(file?, target?)`, `resetLab()`, `toggleFullscreen()`, `destroy()`.
+
+---
+
+## 5. Default Keyboard Shortcuts
 
 | Shortcut | Action |
 | :--- | :--- |
-| `Cmd / Ctrl + Enter` | **Verify Step** (Guided mode) or **Run Tests** (Sandbox mode) |
-| `Cmd / Ctrl + Shift + Enter` | **Run** entry file (`demo.js`, `demo.ts`, or `main.cpp`) |
+| `Cmd / Ctrl + Enter` | **Verify Step** (Guided mode) or **Run Code** (Sandbox mode) |
+| `Cmd / Ctrl + ,` | Open **Settings Dialog** |
 | `Cmd / Ctrl + Shift + P` or `F1` | Open **Command Palette** |
-| `Cmd / Ctrl + P` | Open **Quick Open** (file switcher) |
+| `Cmd / Ctrl + P` | Open **Quick Open** file switcher |
 | `Cmd / Ctrl + Shift + F` | Open **Workspace Search & Replace** |
-| `F2` | Rename active file in Explorer |
-| `Esc` | Close active modal dialog or exit full-screen mode |
-| `Tab` (in Terminal) | Auto-complete command or VFS path |
-| `Ctrl + R` (in Terminal) | Reverse-i-search command history |
-| `Ctrl + C` (in Terminal) | Send SIGINT / abort running command |
-| `Ctrl + L` (in Terminal) | Clear terminal screen |
+| `Shift + Alt + F` | **Format Document** (JS / TS / C++ / Python / SQL) |
+| `Ctrl + C` / `Ctrl + R` / `Ctrl + L` | Terminal `SIGINT` interrupt, reverse history search, and clear screen |

@@ -1,15 +1,19 @@
-### `code-lab`
+### `@innovatorved/code-lab` (`v0.4.0`)
 
 **Getting Started**
 - [Home](Home)
 - [Quick Start](Quick-Start)
+- [SQL Playground & Inline Editor](SQL-Playground-and-Inline-Editor)
 - [Integration Guide](Integration-Guide)
 
-**IDE & Runtime Reference**
-- [Workbench Configuration & API](Workbench-Configuration)
-- [Node.js v22 & Bun v1.1 Runtime APIs](Runtime-APIs)
-- [POSIX Shell & PTY Terminal](POSIX-Shell-and-Coreutils)
-- [HTTP Servers, Ports & Networking](HTTP-Servers-and-Networking)
+**Workbench & Runtimes**
+- [Workbench Configuration](Workbench-Configuration)
+- [Runtime APIs](Runtime-APIs)
+- [POSIX Shell & Coreutils](POSIX-Shell-and-Coreutils)
+- [HTTP Servers & Networking](HTTP-Servers-and-Networking)
 - [Headless Runtime](Headless-Runtime)
+
+**Extensibility & Architecture**
 - [Authoring Guided Labs](Authoring-Guided-Labs)
-- [Plugin System & Custom Extensions](Plugin-System)
+- [Plugin System](Plugin-System)
+- [Architecture & Monorepo](Architecture-and-Monorepo)
