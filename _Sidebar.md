@@ -1,4 +1,4 @@
-### `@innovatorved/code-lab` (`v0.4.0`)
+### CodeLab v0.4.0
 
 **Getting Started**
 - [Home](Home)

@@ -1,13 +1,14 @@
-# Integration Guide (`v0.4.0`)
+# Integration Guide
 
-Embed `@innovatorved/code-lab` or the lightweight `@innovatorved/code-lab/sql` editor in React, Next.js (App Router), Vite, Astro, or static HTML pages.
+CodeLab works cleanly inside React, Next.js, Vite, Astro, and plain HTML websites. Because the workbench manages its own DOM lifecycle and Web Workers, wrapper components simply mount an instance into a container ref and dispose it on unmount.
 
 ---
 
-## 1. React Component (Full IDE Workbench)
+## React Workbench Component
+
+Wrap the workbench in a client component and destroy the instance during cleanup so workers and event listeners are released cleanly:
 
 ```tsx
-// CodeLabEditor.tsx
 import React, { useEffect, useRef } from 'react';
 import CodeLab, { CodeLabWorkbench, CodeLabOptions } from '@innovatorved/code-lab';
 import { typescriptExtension } from '@innovatorved/code-lab/extensions/typescript';
@@ -69,10 +70,11 @@ export const CodeLabEditor: React.FC<CodeLabProps> = ({
 
 ---
 
-## 2. React Component (Lightweight SQL Block)
+## React Inline SQL Component
+
+Use the lightweight SQL entrypoint when rendering inline queries inside lesson or documentation components:
 
 ```tsx
-// SqlBlock.tsx
 import React, { useEffect, useRef } from 'react';
 import { createSqlEditor, SqlEditorOptions } from '@innovatorved/code-lab/sql';
 import '@innovatorved/code-lab/sql.css';
@@ -92,12 +94,11 @@ export const SqlBlock: React.FC<SqlEditorOptions> = (props) => {
 
 ---
 
-## 3. Next.js (App Router / SSR)
+## Next.js App Router
 
-Monaco and Web Workers run on the client (`window`, `Worker`), so load the wrapper dynamically with `ssr: false`:
+Monaco Editor and Web Workers require browser globals, so load the React wrapper dynamically on the client with server-side rendering disabled:
 
 ```tsx
-// app/labs/[slug]/page.tsx
 'use client';
 
 import dynamic from 'next/dynamic';
@@ -116,7 +117,7 @@ export default function LabPage({ params }: { params: { slug: string } }) {
         enableTypeScript
         language="ts"
         files={{
-          'index.ts': 'console.log("Next.js + CodeLab v0.4.0");\n'
+          'index.ts': 'console.log("Running inside Next.js!");\n'
         }}
       />
     </main>
@@ -126,9 +127,9 @@ export default function LabPage({ params }: { params: { slug: string } }) {
 
 ---
 
-## 4. Vite / Vanilla TypeScript + Loopback Preview Service Worker
+## Vite & Popped-Out Web Previews
 
-To support popped-out browser preview tabs (`/__preview/:port/*`), copy `@innovatorved/code-lab/preview-sw.js` to your site root (`public/preview-sw.js`):
+In Vite or static apps, mount CodeLab directly in your client script. If you want users to open running loopback servers in a separate browser tab, serve the included preview Service Worker from your public root directory:
 
 ```ts
 import CodeLab from '@innovatorved/code-lab';
@@ -140,7 +141,7 @@ CodeLab.mount(document.getElementById('app')!, {
   title: 'Vite Embedded IDE',
   language: 'ts',
   files: {
-    'index.ts': 'console.log("Vite + CodeLab v0.4.0");\n'
+    'index.ts': 'console.log("Running inside Vite!");\n'
   }
 }).use(typescriptExtension);
 ```

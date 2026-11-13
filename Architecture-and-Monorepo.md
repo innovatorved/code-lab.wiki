@@ -1,47 +1,45 @@
-# Architecture & Monorepo (`v0.4.0`)
+# Architecture & Monorepo
 
-`@innovatorved/code-lab` is organized as a strict 4-layer TypeScript workspace monorepo with one-way dependency rules enforced in CI by `bun run check:boundaries` and gzip bundle budgets enforced by `bun run check:size`.
-
----
-
-## 1. 4-Layer Workspace DAG
-
-Dependencies flow strictly downward (`0` circular imports, `0` upward imports):
-
-1. **Layer 0 — Core (`packages/core`, `@code-lab/core`)**: Pure TypeScript primitives with zero DOM globals (`IDisposable`, `DisposableStore`, typed `Emitter<T>`, `ServiceCollection` DI container, `createDecorator`, and `CodeLabError`).
-2. **Layer 1 — Platform (`packages/fs`, `packages/settings`, `packages/commands`)**:
-   - `@code-lab/fs`: Pluggable Virtual Filesystem (`MemoryBackend`, `IndexedDBBackend`, `OPFSBackend`) with atomic writes, path-traversal guards, and debounced watch events.
-   - `@code-lab/settings`: JSONC parser, JSON Schema validator, and 4-scope `ConfigurationService` (`default < user < workspace < override`).
-   - `@code-lab/commands`: `CommandRegistry`, `when`-clause evaluator, and chord-aware `KeybindingService`.
-3. **Layer 2 — Domain Services (`packages/sql`, `packages/editor`, `packages/runtime`, `packages/terminal`, `packages/preview`)**:
-   - `@code-lab/sql`: Zero-dependency `PostgreSQL 18` & `SQLite 3` tokenizer, formatter, alias-aware completer, error parser, and `inline`/`playground` UI.
-   - `@code-lab/editor`: Swappable `IEditorAdapter` (`MonacoEditorAdapter` + zero-dependency `TextareaEditorAdapter` fallback).
-   - `@code-lab/runtime`, `@code-lab/terminal`, `@code-lab/preview`: Worker sandbox host, PTY terminal service, and CSP-guarded preview service.
-4. **Layer 3 — Workbench UI & Shell (`packages/ui`, `apps/web`)**:
-   - `@code-lab/ui`: `ThemeService` (`dark`, `light`, `high-contrast`, custom JSON), `<dialog>` Settings modal, and lazy `PluginHost`.
-   - `apps/web`: Embeddable `createModularIde` composition root.
+CodeLab is structured as a strict four-layer TypeScript workspace monorepo. Dependencies flow strictly downward from pure logic to UI components, with zero circular imports and zero upward layer violations enforced automatically in continuous integration.
 
 ---
 
-## 2. Gzip Bundle Size Budgets
+## Four-Layer Workspace Structure
 
-Enforced on every build via `bun run check:size`:
+1. **Core Layer**: Pure TypeScript primitives with no DOM dependencies, including disposable lifecycle stores, typed event emitters, a constructor/decorator dependency injection container, and structured error classes.
+2. **Platform Layer**:
+   - **Virtual Filesystem**: Pluggable storage backends for in-memory, IndexedDB, and Origin Private File System (OPFS) persistence with atomic writes, path-traversal protection, and debounced file-watch events.
+   - **Settings Service**: Comment-aware JSON parser, JSON Schema validator, and four-scope configuration cascade across default, user, workspace, and override scopes.
+   - **Command & Keybinding Service**: Central command registry, boolean context expression evaluator, and cross-platform keyboard chord dispatcher.
+3. **Domain Services Layer**:
+   - **SQL Package**: Zero-dependency PostgreSQL 18 and SQLite 3 lexer, formatter, alias-aware autocomplete engine, engine error parser, and inline/playground editor surface.
+   - **Editor Adapter**: Clean editor interface decoupling workbench state from Monaco Editor, paired with a zero-dependency textarea adapter for lightweight embeds and headless tests.
+   - **Runtime, Terminal & Preview Services**: Isolated Web Worker execution host, PTY terminal service, and Content Security Policy preview coordinator.
+4. **Workbench UI & Application Layer**:
+   - **UI Package**: Theme service (Dark, Light, High-Contrast, and custom JSON palettes), native modal Settings dialog, and lazy plugin host.
+   - **Web App Shell**: Composition root wiring all services into an embeddable browser IDE.
 
-| Bundle | Gzipped Size | Budget |
+---
+
+## Gzip Bundle Size Budgets
+
+Every build verifies gzipped bundle sizes so lightweight embeds stay fast on mobile networks:
+
+| Package Surface | Gzipped Size | Maximum Budget |
 | :--- | :--- | :--- |
-| `@innovatorved/code-lab/sql` (`code-lab-sql.esm.js` + `code-lab-sql.css`) | `~16.5 KB` | `< 35 KB` |
-| `@innovatorved/code-lab/terminal` (`terminal.esm.js`) | `~10.2 KB` | `< 25 KB` |
-| `@innovatorved/code-lab/runtime` (`runtime.esm.js`) | `~83.0 KB` | `< 120 KB` |
-| `@innovatorved/code-lab` (`code-lab.esm.js` + `code-lab.css`) | `~506 KB` | `< 600 KB` |
+| Standalone SQL Editor (JS + CSS) | ~16.5 KB | 35 KB |
+| PTY Terminal Engine | ~10.2 KB | 45 KB |
+| Headless Worker Runtime | ~83.4 KB | 250 KB |
+| Full Multi-File IDE Workbench (JS + CSS) | ~506.1 KB | 650 KB |
 
 ---
 
-## 3. Quality & CI Gates
+## Continuous Integration Matrix
 
-Every push and pull request runs across **Bun**, **Node.js 20 / 22 / 24**, and **Playwright (Chromium, Firefox, WebKit)**:
+Every commit is verified across Bun, Node.js 20, 22, and 24, and real headless browsers:
 
-- `bun run build` — Deterministic ESM/CJS/UMD bundles + hoisted `.d.ts` declarations.
-- `bun run check:boundaries` & `bun run check:size` — Architectural DAG and gzip size enforcement.
-- `bun run typecheck` & `bun run typecheck:strict` — Strict TypeScript verification across all workspace packages.
-- `node tests/run-all.js` — 47 automated unit, integration, security, and stress test suites.
-- `bun run test:browser:all` — Real browser E2E, XSS/CSP sandbox isolation, and WCAG keyboard navigation across Chromium, Firefox, and WebKit.
+- Deterministic CommonJS, ES module, UMD, and TypeScript declaration builds.
+- Static layer-boundary verification and bundle size budget checks.
+- Strict TypeScript compilation across all workspace packages.
+- 47 unit, integration, security, and stress test suites executed under both Bun and Node.js.
+- Cross-browser Playwright end-to-end suites (Chromium, Firefox, and WebKit) covering workbench execution, XSS/CSP isolation, and keyboard accessibility.

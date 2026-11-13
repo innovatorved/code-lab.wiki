@@ -1,33 +1,40 @@
-# POSIX Shell & Coreutils Reference (`v0.4.0`)
+# POSIX Shell & Coreutils
 
-`@innovatorved/code-lab` ships a pure-JavaScript POSIX shell AST interpreter and **71 UNIX coreutils** backed by the Virtual Filesystem (VFS) and multi-session PTY terminal.
-
----
-
-## 1. Shell Grammar & Terminal Features
-
-- **Pipelines & Redirection**: `|`, `>`, `>>`, `<`, `<<<`, `<<EOF`, `2>&1`, `&>`.
-- **Control Flow & Expansion**: `if`/`elif`/`else`/`fi`, `for`, `while`, `case`, shell functions, `$((...))` arithmetic, `{1..5}` brace expansion, and `$()` command substitution.
-- **Foreground Locking & Background Jobs**: Foreground commands lock prompt input until completion or `Ctrl+C` (`SIGINT`), while `cmd &` jobs continue running independently in the background (`jobs`, `ps`, `kill`).
-- **Public GitHub Cloning**:
-  ```bash
-  git clone https://github.com/owner/repo
-  git clone owner/repo --branch main
-  ```
-- **WASI C++ & Python CLI Toolchains**:
-  ```bash
-  g++ -std=c++20 -O2 main.cpp -o app && ./app < input.txt
-  python3 solution.py
-  pytest test_solution.py
-  ```
+CodeLab includes a pure-JavaScript POSIX shell interpreter and 71 standard UNIX utilities connected directly to the virtual filesystem and multi-session terminal emulator.
 
 ---
 
-## 2. All 71 UNIX Coreutils
+## Shell Features
 
-| Category | Commands | Highlights |
+- **Pipelines and Redirection**: Chain commands together with pipes, redirect standard output and error streams to files, and pass inline input with here-strings and heredocs.
+- **Scripting and Control Flow**: Run conditional blocks, loops, case statements, shell functions, arithmetic expressions, command substitutions, and brace expansions.
+- **Foreground Locking and Background Jobs**: Foreground commands lock the terminal prompt until they finish or receive an interrupt signal, while background tasks started with an ampersand continue running independently.
+- **Multi-Session Tabs**: Open multiple independent terminal sessions side by side with command history, reverse history search, tab path completion, and 256-color / TrueColor ANSI rendering.
+
+```bash
+# Start a server in the background and inspect active ports
+bun run server.ts &
+ports
+
+# Load-test the endpoint and inject 150ms of simulated latency
+hey -n 100 -c 10 http://localhost:3000/api
+chaos latency 3000 150ms
+
+# Clone a public GitHub repository into the workspace
+git clone owner/repo --branch main
+
+# Compile and run a C++20 WebAssembly binary with redirected input
+g++ -std=c++20 -O2 main.cpp -o app
+./app < input.txt
+```
+
+---
+
+## Built-In Command Reference (71 Commands)
+
+| Category | Available Commands | Purpose |
 | :--- | :--- | :--- |
-| **File & Directory (26)** | `ls`, `cat`, `head`, `tail`, `wc`, `cp`, `mv`, `rm`, `mkdir`, `rmdir`, `touch`, `ln`, `pwd`, `cd`, `find`, `tree`, `stat`, `file`, `du`, `df`, `chmod`, `chown`, `mktemp`, `basename`, `dirname`, `realpath` | Full POSIX path navigation, symlinks, permissions, and recursive file discovery. |
-| **Text, JSON & Crypto (16)** | `grep`, `sed`, `awk`, `sort`, `uniq`, `cut`, `tr`, `tee`, `xargs`, `diff`, `jq`, `xxd`, `hexdump`, `base64`, `md5sum`, `sha256sum` | Regex filtering, stream transformations, `jq` JSON queries, hex dumps, and SHA-256 digests. |
-| **Networking, Load Testing, Chaos & Data (16)** | `curl`, `hey` (`ab`, `wrk`), `chaos`, `sqlite3`, `redis-cli`, `nc`, `ping`, `dig`, `nslookup`, `lsof`, `netstat`, `ss`, `ps`, `top`, `kill`, `jobs`, `fg`, `bg` | Loopback HTTP client (`curl`), concurrency load tester (`hey`), latency/error fault injection (`chaos`), and interactive `sqlite3` / `redis-cli`. |
-| **Toolchains, SCM & Archives (13)** | `node`, `bun`, `npm`, `pnpm`, `npx`, `bunx`, `tsc`, `g++`, `clang++`, `c++`, `python`, `python3`, `pytest`, `pip`, `git`, `serve`, `tar`, `gzip`, `gunzip` | Node.js v22, Bun v1.1, TypeScript (`tsc`), WASI C++20 (`g++` + `./a.out`), Python 3.12 (`python3`/`pytest`/`pip`), Git SCM, and zero-bundler ESM dev server (`serve`). |
+| **Files & Directories (26)** | `ls`, `cat`, `head`, `tail`, `wc`, `cp`, `mv`, `rm`, `mkdir`, `rmdir`, `touch`, `ln`, `pwd`, `cd`, `find`, `tree`, `stat`, `file`, `du`, `df`, `chmod`, `chown`, `mktemp`, `basename`, `dirname`, `realpath` | Navigate directories, manage files and symlinks, inspect permissions, and measure virtual disk usage |
+| **Text, JSON & Digests (16)** | `grep`, `sed`, `awk`, `sort`, `uniq`, `cut`, `tr`, `tee`, `xargs`, `diff`, `jq`, `xxd`, `hexdump`, `base64`, `md5sum`, `sha256sum` | Filter logs, transform streams, query JSON payloads, inspect binary hex dumps, and compute checksums |
+| **Networking, Chaos & Data (16)** | `curl`, `hey`, `ab`, `wrk`, `chaos`, `sqlite3`, `redis-cli`, `nc`, `ping`, `dig`, `nslookup`, `lsof`, `netstat`, `ss`, `ps`, `top`, `kill`, `jobs`, `fg`, `bg` | Test loopback HTTP servers, benchmark throughput, inject network faults, query SQLite or Redis, and manage processes |
+| **Compilers, Git & Archives (13)** | `node`, `bun`, `npm`, `pnpm`, `npx`, `bunx`, `tsc`, `g++`, `clang++`, `c++`, `python`, `python3`, `pytest`, `pip`, `git`, `serve`, `tar`, `gzip`, `gunzip` | Run language toolchains, install packages, manage Git commits and clones, serve web apps, and pack archives |

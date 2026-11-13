@@ -1,10 +1,12 @@
-# SQL Playground & Inline Editor (`@innovatorved/code-lab/sql`)
+# SQL Playground & Inline Editor
 
-`@innovatorved/code-lab/sql` is a zero-dependency **PostgreSQL 18** and **SQLite 3** editor and playground (`~16.5 KB` gzipped JS + CSS combined, zero WASM boot of its own) built for interactive SQL lessons, query sandboxes, and multi-step SQL Guided Labs.
+The SQL package provides a fast, zero-dependency editor and playground for PostgreSQL 18 and SQLite 3 (~16.5 KB gzipped CSS and JS combined). Because it boots no WebAssembly of its own, you can mount multiple runnable SQL blocks on a single lesson page while keeping mobile performance high, and connect any query engine such as PGlite, SQLite WASI, or an HTTP endpoint.
 
 ---
 
-## 1. Entrypoint & CDN
+## Importing the SQL Pack
+
+Use the subpath export in bundled apps, or load the standalone UMD script from a CDN:
 
 ```ts
 import {
@@ -18,26 +20,21 @@ import {
 import '@innovatorved/code-lab/sql.css';
 ```
 
-Or via UMD/CDN (`window.CodeLabSql`, and `window.CodeLab.createSqlEditor` when the full bundle is present):
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.4.0/dist/code-lab-sql.css" />
-<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.4.0/dist/code-lab-sql.umd.js"></script>
-```
-
 ---
 
-## 2. Modes (`inline` | `playground` | `workbench`)
+## Display Modes
 
-| Mode | Description |
+| Mode | When to Use It |
 | :--- | :--- |
-| `'inline'` | Compact auto-sizing editor (`minLines`–`maxLines`) with line numbers and header/footer slots. Safe to mount 5–10 runnable blocks on a single lesson page while preserving Mobile Lighthouse ≥ 90. |
-| `'playground'` | Split or stacked SQL studio layout with pluggable results, schema explorer, and visual `EXPLAIN` slots (`>= 16px` mobile-safe input sizing so iOS Safari never auto-zooms on focus). |
-| `'workbench'` | Full `CodeLab.mount()` Guided Lab shell (`lang: 'sql'`) with step instructions, hints, diff viewer, and `sqlRunner` verification; automatically hides multi-file tree and POSIX terminal noise on single-file SQL challenges. |
+| **Inline** | Compact auto-sizing editor with line numbers and optional header or footer slots. Designed for embedding several runnable SQL examples inside a single article without file trees or terminals. |
+| **Playground** | Responsive split-pane or stacked SQL studio with pluggable slots for query results, schema inspection, and visual query plans. Touch-friendly sizing prevents unwanted zoom on mobile Safari. |
+| **Workbench** | Full Guided Lab shell for multi-step SQL challenges with instructions, hints, diffs, and tabular result verification. Single-file SQL labs automatically hide multi-file explorer and shell chrome. |
 
 ---
 
-## 3. Full Playground Example (Schema Autocomplete & Engine Diagnostics)
+## Playground Example with Schema Autocomplete
+
+Pass your database schema to enable table-alias resolution, primary and foreign key badges, row count hints, and inline wavy underlines when the database engine reports a syntax or runtime error:
 
 ```ts
 import { createSqlEditor, formatSql, parseSqlEngineError } from '@innovatorved/code-lab/sql';
@@ -45,8 +42,8 @@ import '@innovatorved/code-lab/sql.css';
 
 const editor = createSqlEditor(document.getElementById('sql-studio')!, {
   mode: 'playground',
-  dialect: 'postgres', // 'postgres' (PostgreSQL 18) | 'sqlite' (SQLite 3)
-  theme: 'auto',       // 'dark' | 'light' | 'auto' (tracks <html data-theme>)
+  dialect: 'postgres',
+  theme: 'auto',
   minLines: 4,
   maxLines: 18,
   value: formatSql(
@@ -75,55 +72,42 @@ const editor = createSqlEditor(document.getElementById('sql-studio')!, {
       }
     ]
   },
-  async onRun({ sql, selectedSql, effectiveSql }) {
+  async onRun({ effectiveSql }) {
     try {
       editor.clearDiagnostics();
-      // Pass effectiveSql to PGlite, SQLite WASI / wa-sqlite, or fetch():
-      console.log('Executing:', effectiveSql);
+      console.log('Executing query:', effectiveSql);
     } catch (err) {
       editor.setDiagnostics([parseSqlEngineError(err, effectiveSql, 'postgres')]);
     }
   }
 });
-
-// Insert table/column names when clicking external schema pills:
-editor.insertAtCursor('orders.total_cents');
 ```
 
 ---
 
-## 4. Dialect Highlights (`PostgreSQL 18` & `SQLite 3`)
+## Dialect Support
 
-- **Core SQL**: DDL/DML clauses, `WITH RECURSIVE` CTEs, window frames (`OVER (PARTITION BY ... ROWS BETWEEN ...)`), subqueries, and aggregates.
-- **PostgreSQL 18**: `::type` casts, `$1` parameters, `$$` dollar-quoted strings, `ILIKE`, `LATERAL`, `RETURNING`, `FILTER (WHERE ...)`, `JSONB` operators (`->`, `->>`, `@>`, `<@`, `?`), and `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)`.
-- **SQLite 3**: `PRAGMA`, `WITHOUT ROWID`, `STRICT`, `ON CONFLICT DO UPDATE`, `GLOB`, backtick / `[bracket]` identifiers, and `EXPLAIN QUERY PLAN`.
-
----
-
-## 5. Editor Methods & Pure Utilities
-
-- **Instance API**: `getValue()`, `setValue(sql)`, `getSelection()`, `insertAtCursor(text)`, `format(opts?)`, `setSchema(schema)`, `setDialect(dialect)`, `setTheme(theme)`, `setDiagnostics(list)`, `clearDiagnostics()`, `focus()`, `destroy()`.
-- **Pure Helpers**:
-  - `formatSql(sql, { dialect?, indent?, keywordCase? })`
-  - `tokenizeSql(sql, dialect?)` & `highlightSql(sql, dialect?)`
-  - `extractTableAliases(sql)` & `completeSql(sql, cursorOffset, schema?)`
-  - `parseSqlEngineError(error, sql, dialect?)`
+- **Standard SQL**: Common table expressions (including recursive CTEs), window functions and frame clauses, joins, subqueries, and DDL/DML statements.
+- **PostgreSQL 18**: Type casts, positional parameters, dollar-quoted strings, lateral joins, returning clauses, aggregate filter clauses, JSONB operators, and buffer-aware explain plans.
+- **SQLite 3**: Pragmas, strict and without-rowid tables, conflict upsert clauses, glob matching, bracketed or backticked identifiers, and query plan explanations.
 
 ---
 
-## 6. Keyboard Shortcuts & WCAG 2.1 AA Accessibility
+## Keyboard Shortcuts & Accessibility
 
-| Shortcut | Behavior |
+| Shortcut | Action |
 | :--- | :--- |
-| `Cmd / Ctrl + Enter` | Execute query (`selectedSql` when text is selected, otherwise full `sql` as `effectiveSql`) |
-| `Shift + Alt + F` or `Cmd / Ctrl + Shift + F` | Format SQL buffer |
-| `Cmd / Ctrl + /` | Toggle `-- ` line comments |
-| `Ctrl + Space` or `alias.` | Open `role="listbox"` schema & keyword autocomplete (`PK`/`FK` badges + row counts) |
-| `Esc` then `Tab` | Releases `Tab` indentation capture so focus advances cleanly to the next page control (no keyboard trap, WCAG 2.1.2) |
+| `Cmd / Ctrl + Enter` | Run the highlighted selection, or the full query when nothing is selected |
+| `Shift + Alt + F` | Format the SQL query using dialect-aware indentation |
+| `Cmd / Ctrl + /` | Toggle SQL line comments on the selected lines |
+| `Ctrl + Space` | Open the accessible schema and keyword completion menu |
+| `Esc` then `Tab` | Release indentation capture so keyboard focus moves cleanly to the next control on the page |
 
 ---
 
-## 7. SQL Guided Labs (`mode: 'workbench'`)
+## Multi-Step SQL Guided Labs
+
+To run structured SQL exercises inside the Guided Lab workbench, set the language to SQL and provide a query runner function:
 
 ```ts
 import CodeLab from '@innovatorved/code-lab';
@@ -137,7 +121,7 @@ const sqlLab = CodeLab.mount('#sql-guided-lab', {
     {
       id: 'step-1',
       title: 'Order customers by ID',
-      instructions: 'Return `id` and `email` ordered ascending by `id`.'
+      instructions: 'Select id and email from customers sorted in ascending order.'
     }
   ],
   async sqlRunner({ sql, mode }) {

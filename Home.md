@@ -1,43 +1,37 @@
-# CodeLab Documentation (`v0.4.0`)
+# CodeLab Documentation
 
-`@innovatorved/code-lab` (`v0.4.0`) is a modular, browser-native IDE workbench, Web Worker execution runtime (**Node.js v22**, **Bun v1.1**, **TypeScript**, **C++20 Clang/LLVM WASI**, **Python 3.12 CPython WASI**), POSIX shell with **71 UNIX coreutils**, public GitHub cloner (`git clone`), and standalone **SQL Inline Editor & Playground** (`@innovatorved/code-lab/sql`).
+CodeLab is a modular, browser-native IDE workbench, Web Worker execution runtime, POSIX shell, and lightweight SQL playground. Everything runs directly in the client browser with zero backend servers, zero containers, and no cross-origin isolation headers required.
 
-Everything runs inside the client browser with zero backend containers and zero `SharedArrayBuffer` / COOP-COEP header requirements.
-
-- **Live Cloud IDE**: [https://code-lab-3dr.pages.dev](https://code-lab-3dr.pages.dev)
-- **npm Package**: [`@innovatorved/code-lab`](https://www.npmjs.com/package/@innovatorved/code-lab)
+- **Live Cloud IDE**: [code-lab-3dr.pages.dev](https://code-lab-3dr.pages.dev)
+- **Package Registry**: [@innovatorved/code-lab on npm](https://www.npmjs.com/package/@innovatorved/code-lab)
 
 ---
 
 ## Core Capabilities
 
-- **4-Layer Modular Architecture (`v0.4.0`)**: Strict one-way workspace DAG (`core` → `platform` → `services` → `ui` → `apps/web`) with Dependency Injection (`ServiceCollection`), `.codelab/settings.json` + `.codelab/keybindings.json`, `<dialog>` Settings UI (`Cmd+,`), Dark / Light / High-Contrast themes, and declarative plugins.
-- **SQL Playground & Inline Editor (`@innovatorved/code-lab/sql`)**: `~16.5 KB` gzipped zero-dependency `PostgreSQL 18` + `SQLite 3` pack supporting `'inline'`, `'playground'`, and `'workbench'` modes, `formatSql`, schema-aware table-alias autocomplete, engine error squiggles, and WCAG 2.1 AA keyboard navigation.
-- **Node.js v22, Bun v1.1 & WebAssembly Languages**:
-  - **JavaScript & Bun**: Active out of the box with 50 Node.js built-in modules, `Bun.serve()`, `bun:test`, `bun:sqlite`, and `npm`/`pnpm`/`bun add`.
-  - **TypeScript (`extensions/typescript`)**: Workspace TS models, `tsc` diagnostics, and in-worker TS/TSX execution.
-  - **Real C++20 (`extensions/cpp`)**: On-demand Clang/LLVM + LLD + WASI `libc++` sysroot cached in `IndexedDB` with `<bits/stdc++.h>`, `<codelab/dsa.hpp>`, and `<codelab/test.hpp>`.
-  - **Python 3.12 (`extensions/python`)**: On-demand Pyodide CPython 3.12 cached in `IndexedDB` with bidirectional VFS sync, `pytest`, `codelab_dsa.py`, and `codelab_test.py`.
-- **POSIX Shell & 71 UNIX Coreutils**: Multi-session PTY terminal with pipelines (`|`), redirects (`>`, `>>`, `<`, `2>&1`, `<<<`, `<<EOF`), background jobs (`&`), foreground command locking (`Ctrl+C`), `git clone` from public GitHub repos, `curl`, `hey`, `chaos`, `sqlite3`, `redis-cli`, and `serve`.
-- **Guided Labs & Headless Runtime**: Step-by-step curriculum stepper (`extensions/guided-lab`) with hints, Monaco side-by-side diffs, and headless worker execution (`@innovatorved/code-lab/runtime`).
+- **Modular Layered Core**: Built on a strict four-layer TypeScript architecture with dependency injection, workspace settings, customizable keybindings, a native Settings dialog, built-in Dark, Light, and High-Contrast themes, and lazy-loaded plugins.
+- **Lightweight SQL Playground**: Includes a standalone, zero-dependency PostgreSQL 18 and SQLite 3 editor (~16.5 KB gzipped) supporting inline lesson blocks, split-pane query studios, formatting, table-alias autocomplete, inline error underlines, and accessible keyboard navigation.
+- **Multi-Language Browser Runtimes**: Runs JavaScript, JSX, Node.js v22, and Bun v1.1 out of the box, with opt-in WebAssembly extensions for TypeScript, C++20 (Clang/LLVM), and Python 3.12 (Pyodide) cached locally in IndexedDB.
+- **POSIX Shell and Terminal**: Features a multi-session terminal emulator and shell interpreter supporting pipelines, stream redirection, background servers, public GitHub repository cloning, package installation, HTTP load testing, and 71 standard UNIX utilities.
+- **Guided Labs and Headless Grading**: Supports step-by-step coding and SQL challenges with progressive hints, side-by-side solution diffs, and a zero-UI headless worker runner for automated grading.
 
 ---
 
-## Wiki Pages
+## Documentation Guides
 
-| Page | Summary |
+| Guide | What You Will Learn |
 | :--- | :--- |
-| **[Quick Start](Quick-Start)** | NPM, Bun, `<code-lab>` custom element, and CDN setup |
-| **[SQL Playground & Inline Editor](SQL-Playground-and-Inline-Editor)** | `@innovatorved/code-lab/sql` modes, dialects, autocomplete, formatter & SQL Guided Labs |
-| **[Integration Guide](Integration-Guide)** | React, Next.js (App Router), and Vite recipes |
-| **[Workbench Configuration](Workbench-Configuration)** | Options, `.codelab/*` settings/keybindings, instance methods, events, and shortcuts |
-| **[Runtime APIs](Runtime-APIs)** | Node.js v22 (50 built-ins), Bun v1.1, C++20 WASI, and Python 3.12 WASI |
-| **[POSIX Shell & Coreutils](POSIX-Shell-and-Coreutils)** | Shell AST syntax and all 71 UNIX commands |
-| **[HTTP Servers & Networking](HTTP-Servers-and-Networking)** | Loopback port table, background servers, `curl`, and Web Preview |
-| **[Headless Runtime](Headless-Runtime)** | Zero-UI grading and programmatic test execution |
-| **[Authoring Guided Labs](Authoring-Guided-Labs)** | Step-by-step challenges across JS, TS, C++20, Python 3.12, and SQL |
-| **[Plugin System](Plugin-System)** | Declarative plugins, language packs, and event hooks |
-| **[Architecture & Monorepo](Architecture-and-Monorepo)** | Workspace packages, DI container, and VFS storage backends |
+| **[Quick Start](Quick-Start)** | Installing the package, mounting the IDE or SQL editor, and loading from a CDN |
+| **[SQL Playground & Inline Editor](SQL-Playground-and-Inline-Editor)** | Inline blocks, split-pane playgrounds, PostgreSQL and SQLite dialects, and autocomplete |
+| **[Integration Guide](Integration-Guide)** | Embedding CodeLab inside React, Next.js App Router, and Vite applications |
+| **[Workbench Configuration](Workbench-Configuration)** | Mount options, workspace settings, instance methods, and keyboard shortcuts |
+| **[Runtime APIs](Runtime-APIs)** | Node.js built-in modules, Bun APIs, C++20 WebAssembly, and Python 3.12 WebAssembly |
+| **[POSIX Shell & Coreutils](POSIX-Shell-and-Coreutils)** | Shell syntax, background jobs, repository cloning, and the 71 built-in UNIX commands |
+| **[HTTP Servers & Networking](HTTP-Servers-and-Networking)** | Running virtual loopback servers, inspecting ports and network waterfalls, and Web Preview |
+| **[Headless Runtime](Headless-Runtime)** | Executing scripts and unit test suites programmatically without rendering any UI |
+| **[Authoring Guided Labs](Authoring-Guided-Labs)** | Designing multi-step interactive coding and SQL challenges with automated verification |
+| **[Plugin System](Plugin-System)** | Registering declarative plugins, custom panels, language packs, and lifecycle hooks |
+| **[Architecture & Monorepo](Architecture-and-Monorepo)** | Workspace package layers, dependency injection, virtual filesystem backends, and size budgets |
 
 ---
 
@@ -45,25 +39,24 @@ Everything runs inside the client browser with zero backend containers and zero 
 
 ```
 ┌───────────────────────────────────────────────────────────────────┐
-│                          Browser Main Thread                      │
+│                        Browser Main Thread                        │
 │                                                                   │
 │  ┌──────────────────────────────┐  ┌───────────────────────────┐  │
-│  │   CodeLab Workbench (IDE)    │  │  @innovatorved/code-lab   │  │
-│  │ • EditorAdapter (Monaco/Text)│  │           /sql            │  │
-│  │ • File Explorer & Diff Modal │  │ • inline | playground     │  │
-│  │ • Multi-Tab PTY Terminal     │  │ • PostgreSQL 18 / SQLite 3│  │
-│  │ • Settings Dialog & Plugins  │  │ • formatSql & Autocomplete│  │
-│  │ • 6-Tab Drawer & Web Preview │  │ • ~16.5 KB gzip (0 WASM)  │  │
+│  │      CodeLab Workbench       │  │     SQL Editor Pack       │  │
+│  │  • Editor & Diff Viewer      │  │  • Inline & Playground    │  │
+│  │  • File Tree & Search        │  │  • PostgreSQL & SQLite    │  │
+│  │  • Multi-Tab Terminal        │  │  • Formatter & Completion │  │
+│  │  • Settings, Themes, Plugins │  │  • ~16.5 KB Gzipped       │  │
 │  └──────────────┬───────────────┘  └───────────────────────────┘  │
-│                 │ postMessage + Service Worker (/preview-sw.js)   │
+│                 │ Worker Messaging & Preview Service Worker       │
 │                 ▼                                                 │
 │  ┌─────────────────────────────────────────────────────────────┐  │
 │  │                Isolated Web Worker Sandbox                  │  │
-│  │ • POSIX Shell AST + 71 UNIX Coreutils + git clone           │  │
-│  │ • Virtual Filesystem (Memory / IndexedDB / OPFS)            │  │
-│  │ • Node.js v22 (50 built-ins) + Bun v1.1 (serve/test/sqlite) │  │
-│  │ • C++20 Clang/LLVM WASI + Python 3.12 Pyodide WASI          │  │
-│  │ • Virtual Loopback HTTP/TCP Port Table (:3000, :8080)       │  │
+│  │  • POSIX Shell & 71 UNIX Coreutils                          │  │
+│  │  • Virtual Filesystem (Memory, IndexedDB, OPFS)             │  │
+│  │  • Node.js v22 (50 Built-ins) & Bun v1.1 Runtime            │  │
+│  │  • C++20 Clang/LLVM WASI & Python 3.12 Pyodide WASI         │  │
+│  │  • Loopback HTTP/TCP Port Table & Web Preview Server        │  │
 │  └─────────────────────────────────────────────────────────────┘  │
 └───────────────────────────────────────────────────────────────────┘
 ```

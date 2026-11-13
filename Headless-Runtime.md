@@ -1,10 +1,12 @@
-# Headless Runtime (`v0.4.0`)
+# Headless Runtime
 
-Execute untrusted JavaScript, TypeScript, C++20 WASI, or Python 3.12 WASI code and unit test suites programmatically with **zero DOM or editor UI** — ideal for automated grading, benchmarks, and background verification.
+When you want to grade learner submissions, run background test suites, or benchmark solutions without mounting an editor or terminal in the DOM, import the headless runtime entrypoints directly.
 
 ---
 
-## 1. JavaScript & TypeScript (`@innovatorved/code-lab/runtime`)
+## Running JavaScript & TypeScript Suites
+
+Execute scripts or structured unit tests inside an isolated Web Worker and inspect pass/fail results, console output, and execution duration:
 
 ```ts
 import { executeInWorker, cancelWorkerExecution } from '@innovatorved/code-lab/runtime';
@@ -29,7 +31,7 @@ const res = await executeInWorker({
 console.log(res.ok, res.durationMs, res.testResults);
 ```
 
-Cancel an in-flight worker at any time (for example on a timeout):
+If untrusted code enters an infinite loop, terminate the worker cleanly at any point:
 
 ```ts
 cancelWorkerExecution('Execution timed out');
@@ -37,7 +39,9 @@ cancelWorkerExecution('Execution timed out');
 
 ---
 
-## 2. Headless C++20 WASI (`compileAndRunCpp`)
+## Running Headless C++20 Suites
+
+Compile and test C++20 solutions headlessly using the WebAssembly Clang/LLVM toolchain:
 
 ```ts
 import { compileAndRunCpp } from '@innovatorved/code-lab/extensions/cpp';
@@ -67,9 +71,9 @@ console.log(cppRes.ok, cppRes.testResults);
 
 ---
 
-## 3. Headless SQL Formatting & Diagnostics (`@innovatorved/code-lab/sql`)
+## Pure SQL Intelligence Utilities
 
-All SQL intelligence helpers are pure functions usable in Node, Bun, or Web Workers without a DOM:
+All SQL formatting, tokenization, table-alias completion, and engine error parsing functions run without a DOM and can be used inside Web Workers, Node, or Bun test harnesses:
 
 ```ts
 import { formatSql, completeSql, parseSqlEngineError } from '@innovatorved/code-lab/sql';

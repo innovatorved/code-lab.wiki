@@ -1,29 +1,31 @@
-# Authoring Guided Labs (`v0.4.0`)
+# Authoring Guided Labs
 
-CodeLab provides an opt-in step-by-step challenge engine (`@innovatorved/code-lab/extensions/guided-lab`) supporting progressive coding labs across **JavaScript**, **TypeScript**, **C++20 (WASI)**, **Python 3.12 (WASI)**, and **SQL (`PostgreSQL 18` / `SQLite 3`)**.
+The Guided Lab extension turns the workbench into an interactive, step-by-step challenge environment across JavaScript, TypeScript, C++20, Python 3.12, and SQL. Each step focuses the learner on a target file and symbol, renders Markdown instructions and collapsible hints, and verifies only the unit tests mapped to that step.
 
 ---
 
-## 1. `CodeLabStep` Schema
+## Step Definition Schema
 
-Each step in `steps` defines targeted instructions, editor focus, hints, and automated verification filters:
+Every step in a Guided Lab accepts the following properties:
 
 ```ts
 interface CodeLabStep {
-  id: string;            // Unique step identifier
-  title: string;         // Step title shown in the stepper header
-  concept?: string;      // Optional concept callout summary
-  instructions: string;  // GFM Markdown instructions (tables, [!TIP] alerts, code blocks)
-  targetFile?: string;   // File automatically opened when selecting the step
-  targetSymbol?: string; // Function, class, or TODO symbol focused in the editor
-  hint?: string;         // Collapsible hint markdown
-  testNames?: string[];  // Test names required to pass this step
+  id: string;            // Unique identifier for persistence and events
+  title: string;         // Heading displayed in the step progress bar
+  concept?: string;      // Optional short concept summary callout
+  instructions: string;  // GitHub-Flavored Markdown instructions for the step
+  targetFile?: string;   // File opened automatically when the step becomes active
+  targetSymbol?: string; // Function, class, or marker scrolled into view
+  hint?: string;         // Optional collapsible hint Markdown
+  testNames?: string[];  // Specific test names required to pass this step
 }
 ```
 
 ---
 
-## 2. Multi-Language Guided Lab (`JS` / `TS` / `C++20` / `Python 3.12`)
+## Creating a Multi-Language Challenge
+
+Attach language extensions alongside the Guided Lab extension so learners can switch freely between JavaScript, TypeScript, C++20, and Python 3.12 while solving the same step progression:
 
 ```ts
 import CodeLab from '@innovatorved/code-lab';
@@ -57,11 +59,11 @@ const ide = CodeLab.mount('#container', {
       steps: [
         {
           id: 'step-1',
-          title: 'Step 1: O(log N) Binary Search',
+          title: 'Step 1: Logarithmic Binary Search',
           targetFile: 'src/solution.py',
           targetSymbol: 'search',
-          instructions: 'Return the 0-based index of `target` in sorted `nums`, or `-1` if absent.',
-          hint: 'Bisect `[lo, hi]` with `mid = (lo + hi) // 2`.',
+          instructions: 'Return the zero-based index of target in the sorted array, or -1 when absent.',
+          hint: 'Bisect the low and high bounds at the midpoint on each iteration.',
           testNames: ['finds target']
         }
       ]
@@ -71,9 +73,9 @@ const ide = CodeLab.mount('#container', {
 
 ---
 
-## 3. SQL Guided Labs (`lang: 'sql'` + `sqlRunner`)
+## Creating a SQL Guided Lab
 
-Single-file SQL Guided Labs streamline the workbench UI (hiding multi-file explorer and POSIX shell tabs) while providing step instructions, hints, diffs, and tabular result verification:
+For SQL curriculum challenges, set the language to SQL and pass an async query runner. Single-file SQL challenges automatically present a focused editor and tabular result pane without multi-file or POSIX terminal clutter:
 
 ```ts
 const sqlLab = CodeLab.mount('#sql-lab', {
@@ -84,13 +86,16 @@ const sqlLab = CodeLab.mount('#sql-lab', {
     {
       id: 'step-1',
       title: 'Sort customers by ID',
-      instructions: 'Return `id` and `email` ordered ascending by `id`.'
+      instructions: 'Select id and email ordered ascending by id.'
     }
   ],
   async sqlRunner({ sql, mode }) {
     return {
       columns: ['id', 'email'],
-      rows: [[1, 'ada@analytical.org'], [2, 'grace@compiler.org']],
+      rows: [
+        [1, 'ada@analytical.org'],
+        [2, 'grace@compiler.org']
+      ],
       rowCount: 2,
       durationMs: 1.4,
       verification: { passed: true, message: 'Row order matches expected output.' }

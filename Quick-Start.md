@@ -1,32 +1,36 @@
-# Quick Start (`v0.4.0`)
+# Quick Start
 
-Get `@innovatorved/code-lab` running via Bun/npm, ESM bundlers, CDN `<script>` tags, or the `<code-lab>` Web Component.
+CodeLab can be installed from npm with Bun or Node, imported into any modern bundler, or loaded directly in static HTML from a CDN with zero build configuration.
 
 ---
 
-## 1. Installation
+## Installation
 
-### NPM / Bun
+Install the package in your project:
+
 ```bash
 bun add @innovatorved/code-lab
 # or
 npm install @innovatorved/code-lab
 ```
 
-### CDN — jsDelivr (`v0.4.0`, Zero Build Step)
+To use CodeLab without a bundler, load either the full IDE workbench or the standalone lightweight SQL editor from jsDelivr:
+
 ```html
 <!-- Full Browser IDE Workbench -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.4.0/dist/code-lab.css" />
 <script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.4.0/dist/code-lab.js"></script>
 
-<!-- Standalone Lightweight SQL Pack (~16.5 KB gzipped JS + CSS) -->
+<!-- Standalone Lightweight SQL Editor (~16.5 KB gzipped) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.4.0/dist/code-lab-sql.css" />
 <script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.4.0/dist/code-lab-sql.umd.js"></script>
 ```
 
 ---
 
-## 2. Mount the Full IDE Workbench
+## Mounting the IDE Workbench
+
+Mount a multi-file workbench into any DOM container. JavaScript, Node.js, and Bun run out of the box with no extra setup:
 
 ```ts
 import CodeLab from '@innovatorved/code-lab';
@@ -53,14 +57,16 @@ console.log('Listening on http://localhost:' + server.port);
 
 ---
 
-## 3. Mount the Lightweight SQL Editor (`@innovatorved/code-lab/sql`)
+## Mounting the Lightweight SQL Editor
+
+For interactive articles, documentation pages, or standalone SQL playgrounds, import the dedicated SQL entrypoint so pages stay fast without booting the full multi-file IDE:
 
 ```ts
 import { createSqlEditor } from '@innovatorved/code-lab/sql';
 import '@innovatorved/code-lab/sql.css';
 
 const sqlEditor = createSqlEditor(document.getElementById('sql-block')!, {
-  mode: 'inline', // 'inline' | 'playground'
+  mode: 'inline',
   dialect: 'postgres',
   value: 'SELECT id, email FROM customers ORDER BY id LIMIT 10;',
   async onRun({ effectiveSql }) {
@@ -69,13 +75,13 @@ const sqlEditor = createSqlEditor(document.getElementById('sql-block')!, {
 });
 ```
 
-See **[SQL Playground & Inline Editor](SQL-Playground-and-Inline-Editor)** for schema autocomplete, `formatSql`, error diagnostics, and SQL Guided Labs.
+Read the [SQL Playground & Inline Editor](SQL-Playground-and-Inline-Editor) guide for schema-aware autocomplete, formatting, and error diagnostics.
 
 ---
 
-## 4. Enable TypeScript, C++20 WASI, Python 3.12 WASI & Guided Labs
+## Adding TypeScript, C++20, Python 3.12 & Guided Labs
 
-JavaScript (`node` and `bun`) runs out of the box with zero extra downloads. Opt into additional language packs via `.use()`:
+Additional language toolchains and the step-by-step challenge engine are opt-in extensions so your base bundle only loads what your page needs:
 
 ```ts
 import CodeLab from '@innovatorved/code-lab';
@@ -87,7 +93,7 @@ import { guidedLabExtension } from '@innovatorved/code-lab/extensions/guided-lab
 
 const lab = CodeLab.mount('#editor', {
   id: 'dsa-binary-search',
-  title: 'Binary Search (JS / TS / C++20 / Python 3.12)',
+  title: 'Binary Search',
   language: 'cpp'
 })
   .use(typescriptExtension)
@@ -105,7 +111,7 @@ const lab = CodeLab.mount('#editor', {
           id: 'step-1',
           title: 'Implement O(log N) binary search',
           targetFile: 'src/solution.hpp',
-          instructions: 'Return the index of `target` in `nums`, or `-1` if absent.',
+          instructions: 'Return the index of target in nums, or -1 if absent.',
           testNames: ['finds target']
         }
       ]
@@ -115,7 +121,9 @@ const lab = CodeLab.mount('#editor', {
 
 ---
 
-## 5. Declarative `<code-lab>` Custom Element
+## Declarative Web Component
+
+CodeLab also registers a custom HTML element for embedding sandboxes directly inside Markdown or static pages:
 
 ```html
 <code-lab mode="sandbox" language="js" style="height: 600px;">
@@ -125,7 +133,7 @@ const lab = CodeLab.mount('#editor', {
       "title": "Token Bucket Demo",
       "entry": "demo.js",
       "files": {
-        "demo.js": "console.log('Hello from <code-lab> custom element!');"
+        "demo.js": "console.log('Hello from the CodeLab custom element!');"
       }
     }
   </script>

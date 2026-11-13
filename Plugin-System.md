@@ -1,31 +1,31 @@
-# Plugin System & Modular Extensions (`v0.4.0`)
+# Plugin System
 
-`@innovatorved/code-lab` supports both **declarative VS Code-style plugins** (`ide.registerPlugin(manifest)` with lazy activation events) and **imperative extensions** (`ide.use(plugin)` + `CodeLab.extensions` + `.on()` event hooks).
+CodeLab supports two complementary ways to extend the IDE: declarative plugins with lazy activation manifests (similar to VS Code extensions) and lightweight imperative plugins attached directly to a workbench instance.
 
 ---
 
-## 1. Official Modular Extensions (`@innovatorved/code-lab/extensions/*`)
+## Official Modular Extensions
 
-| Subpath Import | Exports | Description |
+By default, CodeLab ships with JavaScript, Node.js, and Bun enabled. Additional language packs and the Guided Lab stepper live under dedicated extension subpaths (and attach under the global extensions namespace in UMD builds):
+
+| Extension | Subpath Import | Purpose |
 | :--- | :--- | :--- |
-| `@innovatorved/code-lab/extensions/javascript` | `javascriptExtension` | Built-in Node.js v22 & Bun v1.1 language pack (registered by default). |
-| `@innovatorved/code-lab/extensions/typescript` | `typescriptExtension` | TypeScript workspace models, `tsc` diagnostics, and TS/TSX execution. |
-| `@innovatorved/code-lab/extensions/cpp` | `cppExtension`, `compileAndRunCpp`, `CPP_BUILTIN_HEADERS` | Real C++17/20/23 Clang/LLVM + LLD WASI toolchain & `<codelab/test.hpp>`. |
-| `@innovatorved/code-lab/extensions/python` | `pythonExtension` | Python 3.12 WASI (Pyodide) runtime, `pytest`, and `codelab_dsa.py` helpers. |
-| `@innovatorved/code-lab/extensions/guided-lab` | `guidedLabExtension` | Step-by-step challenge UI, hints, `testNames` verification, and solution diffs. |
-
-When loaded via the browser UMD bundle, official extensions also attach under the `CodeLab.extensions` namespace (`CodeLab.extensions.guidedLab`, etc.).
+| **JavaScript** | `@innovatorved/code-lab/extensions/javascript` | Built-in Node.js v22 and Bun v1.1 language registration |
+| **TypeScript** | `@innovatorved/code-lab/extensions/typescript` | TypeScript workspace models, compiler diagnostics, and TS/TSX execution |
+| **C++20 WASI** | `@innovatorved/code-lab/extensions/cpp` | On-demand Clang/LLVM WebAssembly compiler, STL/DSA headers, and test runner |
+| **Python 3.12 WASI** | `@innovatorved/code-lab/extensions/python` | On-demand Pyodide CPython 3.12 runtime, pytest runner, and DSA helpers |
+| **Guided Labs** | `@innovatorved/code-lab/extensions/guided-lab` | Step-by-step challenge drawer, hints, test filtering, and solution diffs (`guidedLab`) |
 
 ---
 
-## 2. Declarative Plugins (`ide.registerPlugin`)
+## Declarative Plugins
 
-Plugins declare `activationEvents` (`'*'`, `'onStartupFinished'`, `'onCommand:<id>'`, `'onLanguage:<lang>'`, `'onView:<id>'`) and `contributes` (`commands`, `keybindings`, `configuration`, `panels`, `themes`) and receive a scoped `PluginContext` whose `subscriptions` dispose cleanly on deactivation:
+Declarative plugins contribute commands, keybindings, typed settings, custom drawer or sidebar panels, and themes. Each plugin activates lazily when one of its activation events fires and cleans up all registered disposables automatically when deactivated:
 
 ```ts
 ide.registerPlugin({
   id: 'acme.explain-visualizer',
-  name: 'SQL EXPLAIN Visualizer',
+  name: 'SQL Explain Visualizer',
   version: '1.0.0',
   activationEvents: ['onView:explain-plan', 'onCommand:acme.showPlan'],
   contributes: {
@@ -36,7 +36,7 @@ ide.registerPlugin({
       'acme.explain.buffers': {
         type: 'boolean',
         default: true,
-        description: 'Include BUFFERS in EXPLAIN ANALYZE'
+        description: 'Include buffer statistics when explaining queries'
       }
     },
     panels: [
@@ -45,7 +45,7 @@ ide.registerPlugin({
         title: 'Query Plan',
         location: 'drawer',
         render(container) {
-          container.textContent = 'Visual EXPLAIN tree ready.';
+          container.textContent = 'Visual query plan ready.';
         }
       }
     ]
@@ -62,27 +62,29 @@ ide.registerPlugin({
 
 ---
 
-## 3. Imperative Plugins (`ide.use`) & Event Bus (`ide.on`)
+## Imperative Plugins & Lifecycle Events
 
-`ide.on(event, handler)` subscribes to workbench lifecycle events and returns an `unsubscribe()` disposer:
+For analytics, custom grading hooks, or host-page synchronization, pass a function to the workbench and subscribe to lifecycle events. Every event subscription returns an unsubscribe function:
 
 ```ts
 const telemetryPlugin = (lab) => {
   lab.on('run', ({ mode, entry, result }) => {
-    console.log(`[Telemetry] ${entry} (${mode}) finished in ${result.durationMs}ms`);
+    console.log('Executed', entry, mode, result.durationMs);
   });
 
   lab.on('step-complete', ({ stepId, stepIndex }) => {
-    console.log(`[Telemetry] Completed step ${stepIndex + 1}: ${stepId}`);
+    console.log('Completed step', stepIndex + 1, stepId);
   });
 };
 
 ide.use(telemetryPlugin);
 ```
 
-### Core Events
-- `codelab:run` (`run`) — `{ labId, mode, entry, result }`
-- `codelab:change` (`change` / `code-change`) — `{ labId, filename, path, code }`
-- `codelab:file-open` / `codelab:file-create` / `codelab:file-delete`
-- `codelab:step-complete` (`step-complete`) & `codelab:lab-complete` (`lab-complete`)
-- `codelab:cpp-toolchain-status` & `codelab:csp-violation`
+| Event | When It Fires |
+| :--- | :--- |
+| `run` | Whenever a script or test suite finishes running |
+| `change` | Whenever a workspace file is edited in the editor or updated programmatically |
+| `file-open` / `file-create` / `file-delete` | Whenever workspace files are opened, created, or deleted |
+| `step-complete` / `lab-complete` | When a learner passes a single guided step or finishes the entire lab |
+| `cpp-toolchain-status` | During download, caching, and compilation with the C++20 WebAssembly toolchain |
+| `csp-violation` | When Content Security Policy blocks an unauthorized resource inside Web Preview |
