@@ -96,6 +96,8 @@ await ide.cloneRepo('owner/repo', {
 | `Cmd / Ctrl + P` | Open Quick Open to switch files by name |
 | `Cmd / Ctrl + Shift + F` | Search and replace text across all workspace files |
 | `Shift + Alt + F` | Format the active document |
+| `Cmd / Ctrl + J` | Toggle the bottom drawer panel |
+| `Cmd / Ctrl + B` | Toggle the primary side bar |
 | `Ctrl + C` | Interrupt the active foreground command in the terminal |
 | `Ctrl + R` | Search previous terminal commands interactively |
 | `Ctrl + L` | Clear the terminal viewport |

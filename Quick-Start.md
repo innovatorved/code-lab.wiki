@@ -18,12 +18,12 @@ To use CodeLab without a bundler, load either the full IDE workbench or the stan
 
 ```html
 <!-- Full Browser IDE Workbench -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.4.0/dist/code-lab.css" />
-<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.4.0/dist/code-lab.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.5.0/dist/code-lab.css" />
+<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.5.0/dist/code-lab.js"></script>
 
 <!-- Standalone Lightweight SQL Editor (~16.5 KB gzipped) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.4.0/dist/code-lab-sql.css" />
-<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.4.0/dist/code-lab-sql.umd.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.5.0/dist/code-lab-sql.css" />
+<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.5.0/dist/code-lab-sql.umd.js"></script>
 ```
 
 ---

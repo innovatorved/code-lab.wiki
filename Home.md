@@ -9,10 +9,10 @@ CodeLab is a modular, browser-native IDE workbench, Web Worker execution runtime
 
 ## Core Capabilities
 
-- **Modular Layered Core**: Built on a strict four-layer TypeScript architecture with dependency injection, workspace settings, customizable keybindings, a native Settings dialog, built-in Dark, Light, and High-Contrast themes, and lazy-loaded plugins.
+- **Modular Layered Core**: Built on a strict four-layer TypeScript architecture with a canonical VS Code 5-region layout (Menu Bar, Activity Bar, Primary Side Bar, Editor Group, Bottom Drawer, Status Bar), dependency injection, workspace settings, customizable keybindings, native Settings dialog, built-in Dark, Light, and High-Contrast themes, and lazy-loaded plugins.
 - **Lightweight SQL Playground**: Includes a standalone, zero-dependency PostgreSQL 18 and SQLite 3 editor (~16.5 KB gzipped) supporting inline lesson blocks, split-pane query studios, formatting, table-alias autocomplete, inline error underlines, and accessible keyboard navigation.
 - **Multi-Language Browser Runtimes**: Runs JavaScript, JSX, Node.js v22, and Bun v1.1 out of the box, with opt-in WebAssembly extensions for TypeScript, C++20 (Clang/LLVM), and Python 3.12 (Pyodide) cached locally in IndexedDB.
-- **POSIX Shell and Terminal**: Features a multi-session terminal emulator and shell interpreter supporting pipelines, stream redirection, background servers, public GitHub repository cloning, package installation, HTTP load testing, and 71 standard UNIX utilities.
+- **POSIX Shell and Terminal**: Features a dedicated bottom drawer terminal emulator and shell interpreter isolated from the explorer sidebar, supporting pipelines, stream redirection, background servers, public GitHub repository cloning, package installation, HTTP load testing, and 71 standard UNIX utilities.
 - **Guided Labs and Headless Grading**: Supports step-by-step coding and SQL challenges with progressive hints, side-by-side solution diffs, and a zero-UI headless worker runner for automated grading.
 
 ---
