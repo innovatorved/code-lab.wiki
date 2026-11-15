@@ -24,6 +24,7 @@ This guide covers mount options, workspace configuration files, UI extension slo
 | `sqlRunner` | `Function` | `undefined` | Async callback that executes SQL queries and verifies step results |
 | `steps` | `CodeLabStep[]` | `[]` | Ordered step definitions for Guided Labs |
 | `previewCsp` | `'balanced' \| 'strict' \| 'permissive' \| string` | `'balanced'` | Content Security Policy enforced inside Web Preview frames |
+| `terminalEngine` | `'xterm' \| 'builtin'` | `'xterm'` | Terminal renderer (`@xterm/xterm` PTY or lightweight built-in fallback) |
 | `plugins` | `CodeLabPlugin[]` | `[]` | Extensions or declarative plugins installed automatically on mount |
 | `onRun` | `(result) => void` | `null` | Callback invoked whenever code execution completes |
 | `onTestResult` | `(result) => void` | `null` | Callback invoked whenever unit test execution completes |

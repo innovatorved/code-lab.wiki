@@ -9,10 +9,10 @@ CodeLab is a modular, browser-native IDE workbench, Web Worker execution runtime
 
 ## Core Capabilities
 
-- **Modular Layered Core**: Built on a strict four-layer TypeScript architecture with a canonical VS Code 5-region layout (Menu Bar, Activity Bar, Primary Side Bar, Editor Group, Bottom Drawer, Status Bar), dependency injection, workspace settings, customizable keybindings, native Settings dialog, built-in Dark, Light, and High-Contrast themes, and lazy-loaded plugins.
+- **Modular Layered Core**: Built on a strict four-layer TypeScript architecture with a canonical VS Code 5-region layout, Dark/Light Modern themes, cross-file TypeScript intelligence, Monaco side-by-side Git diff viewer, workspace settings, customizable keybindings, and lazy-loaded plugins.
 - **Lightweight SQL Playground**: Includes a standalone, zero-dependency PostgreSQL 18 and SQLite 3 editor (~16.5 KB gzipped) supporting inline lesson blocks, split-pane query studios, formatting, table-alias autocomplete, inline error underlines, and accessible keyboard navigation.
 - **Multi-Language Browser Runtimes**: Runs JavaScript, JSX, Node.js v22, and Bun v1.1 out of the box, with opt-in WebAssembly extensions for TypeScript, C++20 (Clang/LLVM), and Python 3.12 (Pyodide) cached locally in IndexedDB.
-- **POSIX Shell and Terminal**: Features a dedicated bottom drawer terminal emulator and shell interpreter isolated from the explorer sidebar, supporting pipelines, stream redirection, background servers, public GitHub repository cloning, package installation, HTTP load testing, and 71 standard UNIX utilities.
+- **POSIX Shell, Terminal & Git**: Features an `@xterm/xterm` PTY terminal with side-by-side split panes, collapsible bottom drawer, real `isomorphic-git` source control, pipelines, background servers, package installation, HTTP load testing, and 73 standard UNIX utilities.
 - **Guided Labs and Headless Grading**: Supports step-by-step coding and SQL challenges with progressive hints, side-by-side solution diffs, and a zero-UI headless worker runner for automated grading.
 
 ---
@@ -26,7 +26,7 @@ CodeLab is a modular, browser-native IDE workbench, Web Worker execution runtime
 | **[Integration Guide](Integration-Guide)** | Embedding CodeLab inside React, Next.js App Router, and Vite applications |
 | **[Workbench Configuration](Workbench-Configuration)** | Mount options, workspace settings, instance methods, and keyboard shortcuts |
 | **[Runtime APIs](Runtime-APIs)** | Node.js built-in modules, Bun APIs, C++20 WebAssembly, and Python 3.12 WebAssembly |
-| **[POSIX Shell & Coreutils](POSIX-Shell-and-Coreutils)** | Shell syntax, background jobs, repository cloning, and the 71 built-in UNIX commands |
+| **[POSIX Shell & Coreutils](POSIX-Shell-and-Coreutils)** | Shell syntax, background jobs, repository cloning, and the 73 built-in UNIX commands |
 | **[HTTP Servers & Networking](HTTP-Servers-and-Networking)** | Running virtual loopback servers, inspecting ports and network waterfalls, and Web Preview |
 | **[Headless Runtime](Headless-Runtime)** | Executing scripts and unit test suites programmatically without rendering any UI |
 | **[Authoring Guided Labs](Authoring-Guided-Labs)** | Designing multi-step interactive coding and SQL challenges with automated verification |
@@ -52,7 +52,7 @@ CodeLab is a modular, browser-native IDE workbench, Web Worker execution runtime
 │                 ▼                                                 │
 │  ┌─────────────────────────────────────────────────────────────┐  │
 │  │                Isolated Web Worker Sandbox                  │  │
-│  │  • POSIX Shell & 71 UNIX Coreutils                          │  │
+│  │  • POSIX Shell & 73 UNIX Coreutils                          │  │
 │  │  • Virtual Filesystem (Memory, IndexedDB, OPFS)             │  │
 │  │  • Node.js v22 (50 Built-ins) & Bun v1.1 Runtime            │  │
 │  │  • C++20 Clang/LLVM WASI & Python 3.12 Pyodide WASI         │  │

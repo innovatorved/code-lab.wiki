@@ -28,9 +28,9 @@ Every build verifies gzipped bundle sizes so lightweight embeds stay fast on mob
 | Package Surface | Gzipped Size | Maximum Budget |
 | :--- | :--- | :--- |
 | Standalone SQL Editor (JS + CSS) | ~16.5 KB | 35 KB |
-| PTY Terminal Engine | ~10.2 KB | 45 KB |
-| Headless Worker Runtime | ~83.4 KB | 250 KB |
-| Full Multi-File IDE Workbench (JS + CSS) | ~506.1 KB | 650 KB |
+| PTY Terminal Engine | ~8.4 KB | 45 KB |
+| Headless Worker Runtime | ~59.9 KB | 250 KB |
+| Full Multi-File IDE Workbench (JS + CSS) | ~590.2 KB | 650 KB |
 
 ---
 
@@ -41,5 +41,5 @@ Every commit is verified across Bun, Node.js 20, 22, and 24, and real headless b
 - Deterministic CommonJS, ES module, UMD, and TypeScript declaration builds.
 - Static layer-boundary verification and bundle size budget checks.
 - Strict TypeScript compilation across all workspace packages.
-- 47 unit, integration, security, and stress test suites executed under both Bun and Node.js.
+- 49 unit, integration, security, and stress test suites executed under both Bun and Node.js.
 - Cross-browser Playwright end-to-end suites (Chromium, Firefox, and WebKit) covering workbench execution, XSS/CSP isolation, and keyboard accessibility.
