@@ -1,4 +1,4 @@
-### CodeLab v0.6.1
+### CodeLab v0.7.0
 
 **Getting Started**
 - [Home](Home)

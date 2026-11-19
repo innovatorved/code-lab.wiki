@@ -9,7 +9,7 @@ CodeLab is a modular, browser-native IDE workbench, Web Worker execution runtime
 
 ## Core Capabilities
 
-- **Modular Layered Core**: Built on a strict four-layer TypeScript architecture with a canonical 5-region workbench layout, Geist Charcoal Ink & Warm Paper themes (with automatic host CSS token inheritance), cross-file TypeScript intelligence, Monaco side-by-side Git diff viewer, workspace settings, customizable keybindings, and lazy-loaded plugins.
+- **Modular Layered Core**: Built on a strict four-layer TypeScript architecture with a canonical 5-region workbench layout, Zen / Focus Mode, drag-and-drop OS file upload into Explorer, Geist Charcoal Ink & Warm Paper themes (with automatic host CSS token inheritance), cross-file TypeScript intelligence, Monaco side-by-side Git diff viewer, customizable workspace settings, keybindings, and lazy-loaded plugins.
 - **Lightweight SQL Playground**: Includes a standalone, zero-dependency PostgreSQL 18 and SQLite 3 editor (~16.5 KB gzipped) supporting inline lesson blocks, split-pane query studios, formatting, table-alias autocomplete, inline error underlines, and accessible keyboard navigation.
 - **Multi-Language Browser Runtimes**: Runs JavaScript, JSX, Node.js v22, and Bun v1.1 out of the box, with opt-in WebAssembly extensions for TypeScript, C++20 (Clang/LLVM), and Python 3.12 (Pyodide) cached locally in IndexedDB.
 - **POSIX Shell, Terminal & Git**: Features an `@xterm/xterm` PTY terminal with side-by-side split panes, collapsible bottom drawer, real `isomorphic-git` source control, pipelines, background servers, package installation, HTTP load testing, and 73 standard UNIX utilities.

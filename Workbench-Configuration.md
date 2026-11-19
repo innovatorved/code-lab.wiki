@@ -25,6 +25,9 @@ This guide covers mount options, workspace configuration files, UI extension slo
 | `steps` | `CodeLabStep[]` | `[]` | Ordered step definitions for Guided Labs |
 | `previewCsp` | `'balanced' \| 'strict' \| 'permissive' \| string` | `'balanced'` | Content Security Policy enforced inside Web Preview frames |
 | `terminalEngine` | `'xterm' \| 'builtin'` | `'xterm'` | Terminal renderer (`@xterm/xterm` PTY or lightweight built-in fallback) |
+| `settings` / `userSettings` | `Record<string, any>` | `{}` | Initial user-editable settings seeded on mount (e.g. `editor.fontSize`, `workbench.colorTheme`) |
+| `overrides` | `Record<string, any>` | `{}` | Locked Layer 4 runtime setting overrides (cannot be changed in Settings UI) |
+| `lockSettings` | `boolean` | `false` | When `true`, treats `settings` as locked Layer 4 overrides instead of editable defaults |
 | `plugins` | `CodeLabPlugin[]` | `[]` | Extensions or declarative plugins installed automatically on mount |
 | `onRun` | `(result) => void` | `null` | Callback invoked whenever code execution completes |
 | `onTestResult` | `(result) => void` | `null` | Callback invoked whenever unit test execution completes |
@@ -81,9 +84,9 @@ await ide.cloneRepo('owner/repo', {
 | Category | Methods |
 | :--- | :--- |
 | **Execution & Extensions** | `runDemo()`, `runTests()`, `verifyCurrentStep()`, `stopExecution()`, `setLanguage()`, `use()`, `registerPlugin()` |
-| **Files & Editor Tabs** | `getFiles()`, `setFiles()`, `getFile()`, `setFile()`, `deleteFile()`, `renameFile()`, `openFile()`, `closeTab()` |
+| **Files & Editor Tabs** | `getFiles()`, `setFiles()`, `getFile()`, `setFile()`, `deleteFile()`, `renameFile()`, `openFile()`, `closeTab()`, `importDroppedFiles()` |
 | **Archives & Source Control** | `exportProjectZip()`, `importProjectZip()`, `getGitStatus()`, `stageGitFile()`, `commitGitChanges()`, `cloneRepo()` |
-| **Dialogs & Lifecycle** | `openSettings()`, `openCommandPalette()`, `showDiffModal()`, `resetLab()`, `toggleFullscreen()`, `destroy()` |
+| **Dialogs & Lifecycle** | `openSettings()`, `openCommandPalette()`, `showDiffModal()`, `resetLab()`, `toggleFullscreen()`, `toggleZenMode()`, `destroy()` |
 
 ---
 
