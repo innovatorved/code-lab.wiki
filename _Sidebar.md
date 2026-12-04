@@ -1,4 +1,4 @@
-### CodeLab v0.7.0
+### CodeLab v0.8.0
 
 **Getting Started**
 - [Home](Home)
@@ -10,6 +10,7 @@
 - [Workbench Configuration](Workbench-Configuration)
 - [Runtime APIs](Runtime-APIs)
 - [POSIX Shell & Coreutils](POSIX-Shell-and-Coreutils)
+- [Real Linux Terminal](Real-Linux-Terminal)
 - [HTTP Servers & Networking](HTTP-Servers-and-Networking)
 - [Headless Runtime](Headless-Runtime)
 

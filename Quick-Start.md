@@ -18,12 +18,12 @@ To use CodeLab without a bundler, load either the full IDE workbench or the stan
 
 ```html
 <!-- Full Browser IDE Workbench -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.7.0/dist/code-lab.css" />
-<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.7.0/dist/code-lab.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.8.0/dist/code-lab.css" />
+<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.8.0/dist/code-lab.js"></script>
 
 <!-- Standalone Lightweight SQL Editor (~17 KB gzipped) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.7.0/dist/code-lab-sql.css" />
-<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.7.0/dist/code-lab-sql.umd.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.8.0/dist/code-lab-sql.css" />
+<script src="https://cdn.jsdelivr.net/npm/@innovatorved/code-lab@0.8.0/dist/code-lab-sql.umd.js"></script>
 ```
 
 ---
@@ -118,6 +118,8 @@ const lab = CodeLab.mount('#editor', {
     })
   );
 ```
+
+To teach real Linux instead of the simulated shell, add `linuxExtension` from `@innovatorved/code-lab/extensions/linux` and set `lang: 'sh'`. It boots an Alpine machine in the browser; the [Real Linux Terminal](Real-Linux-Terminal) guide covers step checks and hosting the image.
 
 ---
 
